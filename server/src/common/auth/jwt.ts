@@ -1,6 +1,6 @@
 import { sign, type SignOptions, verify } from "jsonwebtoken";
 import { z } from "zod";
-import { DomainUserRoleSchema } from "@thyromet/shared/domain";
+import { DomainUserRoleSchema } from "@panpath/shared/domain";
 
 const AccessJwtPayloadSchema = z.object({
   uuid: z.string().optional(),

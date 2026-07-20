@@ -49,7 +49,7 @@
     "recordTable_rowSelection_deleteSelectedRow_cancel":  "Cancel",
     "recordTable_rowSelection_deleteSelectedRow_confirm":  "Confirm Delete",
     "recordTable_rowSelection_exportSelectedRow":  "Export",
-    "recordTable_printConfirmation_reportName_Thyromet":  "Thyromet Report",
+    "recordTable_printConfirmation_reportName_PanPath":  "PanPath Report",
     "recordTable_printConfirmation_check":  "I hereby confirm to be the checker and the reviewer of this report",
     "recordTable_printConfirmation_check_warning":  "Please check to proceed",
     "recordTable_printConfirmation_confirmPrint":  "Proceed to print",

@@ -1,4 +1,4 @@
-import { SharedClientErrorMessage } from "@thyromet/shared/contracts";
+import { SharedClientErrorMessage } from "@panpath/shared/contracts";
 
 export type AuthSession = {
   isAuthenticated(): boolean;

@@ -1,16 +1,16 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { SharedClientErrorMessage } from "@thyromet/shared/contracts";
+import { SharedClientErrorMessage } from "@panpath/shared/contracts";
 import {
   createInstitute,
   createUser,
   listInstitutes,
   verifyInstituteToken,
-} from "@thyromet/shared/application";
+} from "@panpath/shared/application";
 import { PersistenceConflictError } from "../../persistence/persistence.repository.types";
 import { InstituteService } from "../institute.service";
 
-vi.mock("@thyromet/shared/application", () => ({
+vi.mock("@panpath/shared/application", () => ({
   createInstitute: vi.fn(),
   createUser: vi.fn(),
   listInstitutes: vi.fn(),

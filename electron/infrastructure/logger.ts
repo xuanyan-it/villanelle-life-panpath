@@ -1,7 +1,7 @@
 import { appendFileSync, mkdirSync } from "node:fs";
 import path from "node:path";
 
-import { sanitizeLogValue } from "@thyromet/shared/contracts/log-redaction";
+import { sanitizeLogValue } from "@panpath/shared/contracts/log-redaction";
 
 type LogLevel = "debug" | "info" | "warn" | "error";
 

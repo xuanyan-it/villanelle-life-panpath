@@ -1,4 +1,4 @@
-import * as SharedContracts from "@thyromet/shared/contracts";
+import * as SharedContracts from "@panpath/shared/contracts";
 
 export const isValidEmail = (addr: string) => {
   const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;

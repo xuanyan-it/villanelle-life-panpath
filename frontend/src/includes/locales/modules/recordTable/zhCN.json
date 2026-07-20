@@ -49,7 +49,7 @@
     "recordTable_rowSelection_deleteSelectedRow_cancel":  "取消",
     "recordTable_rowSelection_deleteSelectedRow_confirm":  "确认删除",
     "recordTable_rowSelection_exportSelectedRow":  "导出数据",
-    "recordTable_printConfirmation_reportName_Thyromet":  "甲状腺乳头状癌淋巴结转移检测报告",
+    "recordTable_printConfirmation_reportName_PanPath":  "泛病理分析报告",
     "recordTable_printConfirmation_check":  "确认以上责任信息正确",
     "recordTable_printConfirmation_check_warning":  "请勾选后继续",
     "recordTable_printConfirmation_confirmPrint":  "确认打印",

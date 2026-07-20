@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { SharedClientErrorMessage } from "@thyromet/shared/contracts";
+import { SharedClientErrorMessage } from "@panpath/shared/contracts";
 
 const mocks = vi.hoisted(() => ({
   handleMock: vi.fn()

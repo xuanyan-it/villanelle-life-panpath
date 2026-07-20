@@ -28,7 +28,7 @@ const GPU_SWITCHES = [
   "disable-gpu",
   "disable-gpu-compositing",
 ] as const;
-const E2E_CDP_PORT = process.env.THYROMET_E2E_CDP_PORT?.trim();
+const E2E_CDP_PORT = process.env.PANPATH_E2E_CDP_PORT?.trim();
 
 const nowMs = () => Date.now();
 const appStartMs = nowMs();
@@ -37,7 +37,7 @@ const logger = initializeElectronLogger({ nodeEnv: NODE_ENV });
 let workerCommand = "";
 let workerArgs: string[] = [];
 
-app.setAppUserModelId("thyromet");
+app.setAppUserModelId("panpath");
 
 const emitShellOutput = createShellOutputEmitter(() => mainWindow);
 const authSession = createAuthSession();

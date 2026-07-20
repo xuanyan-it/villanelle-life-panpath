@@ -5,8 +5,8 @@ import { Inject, Injectable } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import { and, desc, eq, inArray } from "drizzle-orm";
 
-import { createRecord, deleteRecords, listRecords, updateRecord } from "@thyromet/shared/application";
-import type { MaskResult, RecordDraft, RecordRepositoryPort, RecordUpdate, SampleRecord } from "@thyromet/shared/domain";
+import { createRecord, deleteRecords, listRecords, updateRecord } from "@panpath/shared/application";
+import type { MaskResult, RecordDraft, RecordRepositoryPort, RecordUpdate, SampleRecord } from "@panpath/shared/domain";
 
 import { PERSISTENCE_REPOSITORY_TOKEN, RECORD_EVALUATOR_TOKEN } from "../../common/di/tokens";
 import type { PersistenceRepository } from "../persistence/persistence.repository";

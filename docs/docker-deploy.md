@@ -4,7 +4,7 @@
 
 - `postgres`（数据库）
 - `api`（NestJS 后端，含 Python worker 的运行依赖与模型/模板资源）
-- `api-migrate`（一次性执行 `pnpm --filter @thyromet/server db:migrate`）
+- `api-migrate`（一次性执行 `pnpm --filter @panpath/server db:migrate`）
 - `web`（Nginx：托管前端静态资源，并反代 `/api/*` 与 `/health`）
 
 ## 1. 准备环境变量
@@ -20,7 +20,7 @@ JWT_SECRET=replace_me_with_16_chars_or_more
 
 说明：
 
-- `POSTGRES_DB` 默认是 `thyromet_service`
+- `POSTGRES_DB` 默认是 `panpath_service`
 - `web` 对外端口是 `80`（即容器内的 Nginx）
 - `api` 使用 `NODE_ENV=development`，避免生产环境下对 HTTPS 的强制校验，并确保鉴权 Cookie 的 `secure=false`
 - **安全（必读）**：本 compose 的 `db` 应**仅**在 Docker 网桥内供 `api` 使用，**不要**给该 `db` 增加公网 `ports` 映射。若你另行部署**独立的 E2E 专用** Postgres，并单独映射例如 `15432:5432` 供外网 CI 连接，须与主栈库分离实例与口令、使用高熵专用密码；换端口不能防扫描，仍建议安全组限源 IP 或改为隧道的方案。详见 `docs/adr/ADR-014-数据库暴露面与测试环境安全基线.md`。

@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 
-import type { AuditEvent } from "@thyromet/shared/contracts";
-import { buildAuditEvent } from "@thyromet/shared/contracts";
+import type { AuditEvent } from "@panpath/shared/contracts";
+import { buildAuditEvent } from "@panpath/shared/contracts";
 
 import type { ElectronLogger } from "./logger";
 
@@ -21,7 +21,7 @@ export const emitIpcAuditEvent = (params: EmitIpcAuditParams): void => {
     eventTime: new Date().toISOString(),
     eventName: "ipc.request",
     eventType: "Management",
-    eventSource: "thyromet.electron.ipc",
+    eventSource: "panpath.electron.ipc",
     eventVersion: "1.0",
     requestID: params.requestId,
     status: params.status,

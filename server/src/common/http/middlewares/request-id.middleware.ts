@@ -19,7 +19,7 @@ export class RequestIdMiddleware implements NestMiddleware {
     emitHttpAuditEvent({
       eventName: "http.request",
       eventType: "Management",
-      eventSource: "thyromet.server.http",
+      eventSource: "panpath.server.http",
       eventVersion: "1.0",
       requestID: requestId,
       status: "Started",

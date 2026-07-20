@@ -1,4 +1,4 @@
-﻿# ADR-003 双传输统一 SDK
+# ADR-003 双传输统一 SDK
 
 ## 元数据（Metadata）
 
@@ -16,7 +16,7 @@
 ## 决策（Decision）
 
 1. 建立统一 API 抽象，按运行时选择 HTTPS/HTTP 或 IPC。
-2. 请求/响应契约仅来源于 `@thyromet/shared/contracts`（源码位于 `shared/src/contracts`）。
+2. 请求/响应契约仅来源于 `@panpath/shared/contracts`（源码位于 `shared/src/contracts`）。
 3. 错误语义与 envelope 结构在两种传输中保持一致。
 
 ## 备选方案（Alternatives）

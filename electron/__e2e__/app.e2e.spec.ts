@@ -31,7 +31,7 @@ const legacyDbPaths = [
   rootBuildDbPath,
 ];
 const cdpPort = 9222;
-const e2eDownloadDir = fs.mkdtempSync(path.join(os.tmpdir(), "thyromet-electron-e2e-"));
+const e2eDownloadDir = fs.mkdtempSync(path.join(os.tmpdir(), "panpath-electron-e2e-"));
 
 const removeDevDatabase = () => {
   for (const dbPath of legacyDbPaths) {
@@ -122,12 +122,12 @@ const seedReviewerFlowData = async () => {
     await runSql(
       db,
       "INSERT INTO user (uuid, instituteName, username, email, password, passHash, userRole) VALUES (?,?,?,?,?,?,?)",
-      ["e2e-admin-001", "E2E Institute", "admin01", "admin.e2e@thyromet.local", "", adminHash, "admin"],
+      ["e2e-admin-001", "E2E Institute", "admin01", "admin.e2e@panpath.local", "", adminHash, "admin"],
     );
     await runSql(
       db,
       "INSERT INTO user (uuid, instituteName, username, email, password, passHash, userRole) VALUES (?,?,?,?,?,?,?)",
-      ["e2e-reviewer-001", "E2E Institute", "reviewer", "reviewer.e2e@thyromet.local", "", reviewerHash, "operator"],
+      ["e2e-reviewer-001", "E2E Institute", "reviewer", "reviewer.e2e@panpath.local", "", reviewerHash, "operator"],
     );
     await runSql(
       db,
@@ -195,8 +195,8 @@ const launchElectronApp = async () => {
   const launchEnv = {
     ...process.env,
     NODE_ENV: "development",
-    THYROMET_E2E_CDP_PORT: String(cdpPort),
-    THYROMET_E2E_SAVE_DIR: e2eDownloadDir,
+    PANPATH_E2E_CDP_PORT: String(cdpPort),
+    PANPATH_E2E_SAVE_DIR: e2eDownloadDir,
   };
   delete launchEnv.ELECTRON_RUN_AS_NODE;
   const child = spawn(
@@ -253,7 +253,7 @@ const registerBootstrapAdmin = async (page: Page) => {
   });
   await page.getByTestId("register-institute-name-input").fill("E2E Institute");
   await page.getByTestId("register-username-input").fill("admin01");
-  await page.getByTestId("register-email-input").fill("admin.e2e@thyromet.local");
+      await page.getByTestId("register-email-input").fill("admin.e2e@panpath.local");
   await page.getByTestId("register-password-input").fill("E2ePass123");
   await page.getByTestId("register-password-confirm-input").fill("E2ePass123");
   await page.getByTestId("register-submit").click();

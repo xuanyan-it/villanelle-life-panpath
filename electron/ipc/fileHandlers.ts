@@ -5,7 +5,7 @@ import {
   DEFAULT_TEMPLATE_FILENAME,
   normalizeTemplateFilename,
   SharedClientErrorMessage
-} from "@thyromet/shared/contracts";
+} from "@panpath/shared/contracts";
 
 import { parseElectronEnv } from "../config/env";
 import type { IpcContext } from "./context";
@@ -15,7 +15,7 @@ import { toClientErrorMessage } from "./responses";
 export const registerFileHandlers = (context: Pick<IpcContext, "authSession" | "nodeEnv">) => {
   const env = parseElectronEnv(process.env);
   const { registerRaw } = createIpcHandlerFactory(context);
-  const e2eSaveDir = process.env.THYROMET_E2E_SAVE_DIR?.trim();
+  const e2eSaveDir = process.env.PANPATH_E2E_SAVE_DIR?.trim();
 
   const resolveSavePath = async (filename: string) => {
     if (e2eSaveDir && context.nodeEnv !== "production") {

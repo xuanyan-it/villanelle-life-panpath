@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { parseEnv } from "@thyromet/shared/config";
+import { parseEnv } from "@panpath/shared/config";
 
 export const frontendEnvSchema = z.object({
   SERVICE_BASE_URL: z.string().url().default("http://localhost:7001"),

@@ -1,4 +1,4 @@
-﻿# shared README
+# shared README
 
 ## 1. 包定位
 
@@ -15,32 +15,32 @@
 
 1. 构建
 ```bash
-pnpm --filter @thyromet/shared build
+pnpm --filter @panpath/shared build
 ```
 
 2. 类型检查
 ```bash
-pnpm --filter @thyromet/shared typecheck
+pnpm --filter @panpath/shared typecheck
 ```
 
 3. 测试
 ```bash
-pnpm --filter @thyromet/shared test
+pnpm --filter @panpath/shared test
 ```
 
 4. 静态检查
 ```bash
-pnpm --filter @thyromet/shared lint
+pnpm --filter @panpath/shared lint
 ```
 
 ## 4. 对外导出入口
 
-1. `@thyromet/shared`
-2. `@thyromet/shared/contracts`
-3. `@thyromet/shared/contracts/base`
-4. `@thyromet/shared/config`
-5. `@thyromet/shared/domain`
-6. `@thyromet/shared/application`
+1. `@panpath/shared`
+2. `@panpath/shared/contracts`
+3. `@panpath/shared/contracts/base`
+4. `@panpath/shared/config`
+5. `@panpath/shared/domain`
+6. `@panpath/shared/application`
 
 ## 5. 变更约束
 

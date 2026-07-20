@@ -9,8 +9,8 @@ import {
 import {
   SHARED_SAFE_CLIENT_MESSAGES,
   SharedClientErrorMessage
-} from "@thyromet/shared/contracts";
-import { sanitizeLogMessage } from "@thyromet/shared/contracts/log-redaction";
+} from "@panpath/shared/contracts";
+import { sanitizeLogMessage } from "@panpath/shared/contracts/log-redaction";
 import type { Response } from "express";
 
 import { fail } from "../../envelope/response";
@@ -60,7 +60,7 @@ export class AllExceptionsFilter implements ExceptionFilter {
     emitHttpAuditEvent({
       eventName: "http.request",
       eventType: "Management",
-      eventSource: "thyromet.server.http",
+      eventSource: "panpath.server.http",
       eventVersion: "1.0",
       requestID: request.requestId,
       status: "Failure",

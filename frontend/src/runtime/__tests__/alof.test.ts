@@ -57,7 +57,7 @@ describe("createIdleProtector", () => {
 
 describe("resolveIdleTimeoutMs", () => {
   it("uses local override when present", () => {
-    window.localStorage.setItem("thyromet.alof.timeoutSeconds", "2");
+    window.localStorage.setItem("panpath.alof.timeoutSeconds", "2");
     expect(resolveIdleTimeoutMs()).toBe(2000);
   });
 

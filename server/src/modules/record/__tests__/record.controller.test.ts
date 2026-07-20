@@ -4,7 +4,7 @@ import {
   ServiceUnavailableException
 } from "@nestjs/common";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { SharedClientErrorMessage } from "@thyromet/shared/contracts";
+import { SharedClientErrorMessage } from "@panpath/shared/contracts";
 
 vi.mock("../../../common/envelope/response", () => ({
   ok: (payload: unknown) => ({ code: 0, payload: [payload] })

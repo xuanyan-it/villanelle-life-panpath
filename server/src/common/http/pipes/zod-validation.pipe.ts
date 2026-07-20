@@ -1,6 +1,6 @@
 import type { PipeTransform } from "@nestjs/common";
 import { BadRequestException, Injectable } from "@nestjs/common";
-import { SharedClientErrorMessage } from "@thyromet/shared/contracts";
+import { SharedClientErrorMessage } from "@panpath/shared/contracts";
 import type { ZodSchema } from "zod";
 
 @Injectable()

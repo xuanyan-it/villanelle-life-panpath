@@ -1,5 +1,5 @@
 import { Body, ConflictException, Controller, HttpCode, Inject, Post } from "@nestjs/common";
-import { SharedClientErrorMessage } from "@thyromet/shared/contracts";
+import { SharedClientErrorMessage } from "@panpath/shared/contracts";
 
 import {
   type ServerUserDeleteRequest,

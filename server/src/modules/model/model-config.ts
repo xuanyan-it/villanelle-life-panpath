@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 
-import { BaseModelConfigSchema, type BaseModelConfig } from "@thyromet/shared/contracts/base";
+import { BaseModelConfigSchema, type BaseModelConfig } from "@panpath/shared/contracts/base";
 
 const serverRoot = path.resolve(__dirname, "..", "..", "..");
 const workspaceRoot = path.resolve(serverRoot, "..");

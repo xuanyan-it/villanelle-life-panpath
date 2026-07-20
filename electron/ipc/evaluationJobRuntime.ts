@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import path from "node:path";
-import { SharedClientErrorMessage } from "@thyromet/shared/contracts";
+import { SharedClientErrorMessage } from "@panpath/shared/contracts";
 import type {
   ActiveEvaluationJobsResponse,
   BaseEvaluationJobStatusResponse,
@@ -8,7 +8,7 @@ import type {
   BatchEnqueueEvaluationJobRequest,
   BatchEnqueueEvaluationJobResponse,
   EvaluationJobStatus
-} from "@thyromet/shared/contracts/base";
+} from "@panpath/shared/contracts/base";
 import type { BrowserWindow } from "electron";
 import type { WorkerManager } from "../services/workerManager";
 import type { SampleRecord, SampleRecordRequestPayload, SampleRecordResponsePayload } from "../types";

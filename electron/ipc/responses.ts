@@ -1,8 +1,8 @@
 import type { BaseResponse } from "../types";
 import {
   SHARED_SAFE_CLIENT_MESSAGES
-} from "@thyromet/shared/contracts";
-import { toErrorEnvelope as toErrorEnvelopeHelper, toSuccessEnvelope as toSuccessEnvelopeHelper } from "@thyromet/shared/contracts/envelope.helpers";
+} from "@panpath/shared/contracts";
+import { toErrorEnvelope as toErrorEnvelopeHelper, toSuccessEnvelope as toSuccessEnvelopeHelper } from "@panpath/shared/contracts/envelope.helpers";
 
 export const okResponse = <T>(payload: T[], meta: Record<string, unknown> = {}) =>
   toSuccessEnvelopeHelper(payload, meta, "") as BaseResponse<T>;

@@ -4,7 +4,7 @@ import { app } from "electron";
 import fs from "fs";
 import path from "path";
 import sqlite3 from "sqlite3";
-import { SharedClientErrorMessage } from "@thyromet/shared/contracts";
+import { SharedClientErrorMessage } from "@panpath/shared/contracts";
 
 import { getElectronLogger } from "../infrastructure/logger";
 import type { SampleRecord } from "../types";

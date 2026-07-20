@@ -1,6 +1,6 @@
-﻿# ThyroMet 单仓项目
+# PanPath 泛病理系统
 
-ThyroMet 是一个多包单仓 monorepo工程，用于在 Web 与桌面两种运行形态下提供一致的业务能力。
+PanPath 是一个多包单仓 monorepo 工程，用于在 Web 与桌面两种运行形态下提供一致的泛病理图像分析能力。
 
 ## 文档分工与入口
 
@@ -41,7 +41,7 @@ ThyroMet 是一个多包单仓 monorepo工程，用于在 Web 与桌面两种运
 1. Node.js 20+
 2. pnpm 10+
 3. PostgreSQL `server` 运行必需
-4. Playwright 浏览器运行时 建议先执行 `pnpm --filter @thyromet/frontend test:e2e:install`
+4. Playwright 浏览器运行时 建议先执行 `pnpm --filter @panpath/frontend test:e2e:install`
 
 ## 快速启动 Web + Server
 
@@ -56,13 +56,13 @@ pnpm install
 PowerShell 示例：
 
 ```powershell
-$env:DATABASE_URL="postgres://user:pass@127.0.0.1:5432/thyromet"
+$env:DATABASE_URL="postgres://user:pass@127.0.0.1:5432/panpath"
 ```
 
 3. 初始化数据库结构 新库必做
 
 ```bash
-pnpm --filter @thyromet/server db:migrate
+pnpm --filter @panpath/server db:migrate
 ```
 
 4. 并行启动前后端
@@ -210,7 +210,7 @@ pnpm dev:electron
    定义：鉴权上下文状态；不同运行形态允许不同实现。
 
 3. **Shared** - 共享包
-   定义：`@thyromet/shared`，跨端契约与策略的单一事实来源。
+   定义：`@panpath/shared`，跨端契约与策略的单一事实来源。
 
 ### W
 

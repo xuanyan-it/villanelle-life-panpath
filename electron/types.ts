@@ -1,19 +1,19 @@
 import type {
   BaseResponse as SharedBaseResponse,
   QueryResponseData as SharedQueryResponseData
-} from "@thyromet/shared/contracts";
+} from "@panpath/shared/contracts";
 import type {
   BaseRecordCreateRequest,
   BaseRecordResponse
-} from "@thyromet/shared/contracts/base";
+} from "@panpath/shared/contracts/base";
 import {
   Gender as DomainGender,
   SampleType as DomainSampleType
-} from "@thyromet/shared/domain";
+} from "@panpath/shared/domain";
 import type {
   Gender as DomainGenderValue,
   SampleType as DomainSampleTypeValue
-} from "@thyromet/shared/domain";
+} from "@panpath/shared/domain";
 
 export type BaseResponse<T = any, D = any> = SharedBaseResponse<T, D>;
 export type QueryResponseData<T = any> = SharedQueryResponseData<T>;

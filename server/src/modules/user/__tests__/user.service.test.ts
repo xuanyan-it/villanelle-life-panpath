@@ -1,13 +1,13 @@
 import { describe, expect, it, vi } from "vitest";
 
-vi.mock("@thyromet/shared/application", () => ({
+vi.mock("@panpath/shared/application", () => ({
   listUsers: vi.fn(),
   deleteUsers: vi.fn()
 }));
 
 describe("UserService (wrapper)", () => {
   it("delegates listUsers/deleteUsers to shared application", async () => {
-    const shared = await import("@thyromet/shared/application");
+    const shared = await import("@panpath/shared/application");
     const listUsersMock = shared.listUsers as unknown as vi.Mock;
     const deleteUsersMock = shared.deleteUsers as unknown as vi.Mock;
 

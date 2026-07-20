@@ -64,11 +64,11 @@ const venvCandidates =
   os.platform() === "win32"
     ? [
         path.resolve(modelRoot, "venv-LMN-1.0", "Scripts", "python.exe"),
-        path.resolve(modelRoot, "venv.portable.thyromet", "python.exe"),
+        path.resolve(modelRoot, "venv.portable.panpath", "python.exe"),
       ]
     : [
         path.resolve(modelRoot, "venv-LMN-1.0", "bin", "python"),
-        path.resolve(modelRoot, "venv.portable.thyromet", "bin", "python"),
+        path.resolve(modelRoot, "venv.portable.panpath", "bin", "python"),
       ];
 const candidates = explicit
   ? [explicit]

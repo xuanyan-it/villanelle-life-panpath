@@ -11,17 +11,17 @@ services:
     environment:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
-      POSTGRES_DB: ${POSTGRES_DB:-thyromet_service}
+      POSTGRES_DB: ${POSTGRES_DB:-panpath_service}
     volumes:
       - ${POSTGRES_DATA_PATH:-./data/postgres}:/var/lib/postgresql/data
 
   api:
-    image: villanellelifethyromet-api:latest
+    image: panpath-api:latest
     build:
       context: .
       dockerfile: docker/api/Dockerfile
       args:
-        PYTHON_BASE_IMAGE: ${PYTHON_BASE_IMAGE:-villanellelifethyromet-python-ml-base:latest}
+        PYTHON_BASE_IMAGE: ${PYTHON_BASE_IMAGE:-panpath-python-ml-base:latest}
     environment:
       NODE_ENV: development
       HOST: 0.0.0.0
@@ -31,7 +31,7 @@ services:
       SERVICE_PYTHON_CMD: /opt/venv/bin/python
 
       # Required by server env schema
-      DATABASE_URL: postgres://postgres:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-thyromet_service}
+      DATABASE_URL: postgres://postgres:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-panpath_service}
       JWT_SECRET: ${JWT_SECRET}
 
       # Used by server to locate worker.py, model.config.json and templates.
@@ -46,7 +46,7 @@ services:
     restart: unless-stopped
 
   api-migrate:
-    image: villanellelifethyromet-api:latest
+    image: panpath-api:latest
     # build:
     #   context: .
     #   dockerfile: docker/api/Dockerfile
@@ -57,14 +57,14 @@ services:
 
       # Keep consistent runtime python for any worker-related imports
       SERVICE_PYTHON_CMD: /opt/venv/bin/python
-      DATABASE_URL: postgres://postgres:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-thyromet_service}
+      DATABASE_URL: postgres://postgres:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-panpath_service}
       JWT_SECRET: ${JWT_SECRET}
       MODEL_ROOT: /app/server/assets/models
       TEMPLATE_DIR: /app/server/assets/templates
       TEMPLATE_FILENAME: template_zh-CN.csv
     depends_on:
       - db
-    command: ["pnpm", "--filter", "@thyromet/server", "db:migrate"]
+    command: ["pnpm", "--filter", "@panpath/server", "db:migrate"]
 
   web:
     build:

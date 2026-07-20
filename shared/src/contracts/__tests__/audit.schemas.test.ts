@@ -9,7 +9,7 @@ describe("AuditEventSchema", () => {
       eventTime: "2026-03-16T00:00:00.000Z",
       eventName: "http.request",
       eventType: "Management",
-      eventSource: "thyromet.server.http",
+      eventSource: "panpath.server.http",
       eventVersion: "1.0",
       requestID: "req-1",
       status: "Success",
@@ -29,7 +29,7 @@ describe("AuditEventSchema", () => {
         eventTime: "2026-03-16T00:00:00.000Z",
         eventName: "http.request",
         eventType: "Management",
-        eventSource: "thyromet.server.http",
+        eventSource: "panpath.server.http",
         eventVersion: "1.0",
         status: "OK"
       })

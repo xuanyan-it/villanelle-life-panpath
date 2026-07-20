@@ -24,12 +24,12 @@ rmSync(outElectron, { recursive: true, force: true });
 
 // frontend deliverable
 if (!copyIfExists(path.join(root, "frontend", "dist"), path.join(outFrontend, "dist"))) {
-  warnings.push("missing frontend/dist (run pnpm --filter @thyromet/frontend build)");
+  warnings.push("missing frontend/dist (run pnpm --filter @panpath/frontend build)");
 }
 
 // server deliverable (runtime package, not only dist)
 if (!copyIfExists(path.join(root, "server", "dist"), path.join(outServer, "dist"))) {
-  warnings.push("missing server/dist (run pnpm --filter @thyromet/server build)");
+  warnings.push("missing server/dist (run pnpm --filter @panpath/server build)");
 }
 copyIfExists(path.join(root, "server", "package.json"), path.join(outServer, "package.json"));
 copyIfExists(path.join(root, "pnpm-lock.yaml"), path.join(outServer, "pnpm-lock.yaml"));

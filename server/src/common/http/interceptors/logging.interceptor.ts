@@ -55,7 +55,7 @@ export class LoggingInterceptor implements NestInterceptor {
           emitHttpAuditEvent({
             eventName: "http.request",
             eventType: "Management",
-            eventSource: "thyromet.server.http",
+            eventSource: "panpath.server.http",
             eventVersion: "1.0",
             requestID: request.requestId,
             status: "Success",

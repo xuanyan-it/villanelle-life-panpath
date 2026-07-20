@@ -62,7 +62,7 @@ describe("createApp", () => {
 
   it("uses explicit CORS allowlist in production", async () => {
     vi.stubEnv("NODE_ENV", "production");
-    vi.stubEnv("CORS_ORIGINS", "https://app.thyromet.com,https://admin.thyromet.com");
+    vi.stubEnv("CORS_ORIGINS", "https://app.panpath.com,https://admin.panpath.com");
     const expressApp = { set: vi.fn() };
     const app = {
       enableShutdownHooks: vi.fn(),
@@ -79,7 +79,7 @@ describe("createApp", () => {
     await createApp();
 
     expect(app.enableCors).toHaveBeenCalledWith({
-      origin: ["https://app.thyromet.com", "https://admin.thyromet.com"],
+      origin: ["https://app.panpath.com", "https://admin.panpath.com"],
       credentials: true,
     });
     expect(expressApp.set).toHaveBeenCalledWith("trust proxy", 1);

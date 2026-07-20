@@ -11,7 +11,7 @@ const makeGuard = (opts?: { isPublic?: boolean }) => {
   const configService = {
     get: (key: string, fallback?: unknown) => {
       if (key === "JWT_SECRET") return "test-access-secret-123456";
-      if (key === "AUTH_COOKIE_NAME") return "thyromet_at";
+      if (key === "AUTH_COOKIE_NAME") return "panpath_at";
       return fallback;
     },
   } as any;

@@ -22,7 +22,7 @@ import {
 } from "@nestjs/common";
 import { FileInterceptor } from "@nestjs/platform-express";
 import type { Response } from "express";
-import { SharedClientErrorMessage } from "@thyromet/shared/contracts";
+import { SharedClientErrorMessage } from "@panpath/shared/contracts";
 
 import {
   type ServerRecordCreateRequest,
@@ -49,7 +49,7 @@ import {
 
 import { ok } from "../../common/envelope/response";
 import { ZodValidationPipe } from "../../common/http/pipes/zod-validation.pipe";
-import type { RecordDraft } from "@thyromet/shared/domain";
+import type { RecordDraft } from "@panpath/shared/domain";
 
 import { RecordService } from "./record.service";
 

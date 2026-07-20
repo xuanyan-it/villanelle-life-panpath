@@ -3,8 +3,8 @@ import { randomBytes, randomUUID } from "node:crypto";
 import * as argon2 from "argon2";
 import { and, asc, desc, eq, ilike, inArray, or, type SQL, sql } from "drizzle-orm";
 
-import type { InstituteCredential } from "@thyromet/shared/application";
-import type { QueryResult, SampleRecord, User, UserRole } from "@thyromet/shared/domain";
+import type { InstituteCredential } from "@panpath/shared/application";
+import type { QueryResult, SampleRecord, User, UserRole } from "@panpath/shared/domain";
 
 import { createDrizzleDb } from "./db";
 import type {
@@ -197,7 +197,7 @@ export class PostgresPersistenceRepository implements PersistenceRepository {
     }
     if (missing.length > 0) {
       throw new Error(
-        `database schema is not initialized: missing ${missing.join(", ")}; run pnpm --filter @thyromet/server db:migrate`
+        `database schema is not initialized: missing ${missing.join(", ")}; run pnpm --filter @panpath/server db:migrate`
       );
     }
     this.schemaReady = true;
@@ -392,7 +392,7 @@ export class PostgresPersistenceRepository implements PersistenceRepository {
     return { total: countRows[0]?.count ?? 0, result: rows.map(mapRecord) };
   }
 
-  async createRecord(payload: RecordCreatePayload, maskResult?: import("@thyromet/shared/domain").MaskResult | null): Promise<SampleRecord> {
+  async createRecord(payload: RecordCreatePayload, maskResult?: import("@panpath/shared/domain").MaskResult | null): Promise<SampleRecord> {
     await this.ensureSchema();
     const rows = await this.db
       .insert(recordsTable)
@@ -426,7 +426,7 @@ export class PostgresPersistenceRepository implements PersistenceRepository {
     return mapRecord(this.firstOrThrow(rows, "failed to create record"));
   }
 
-  async updateMaskResult(uuid: string, maskResult: import("@thyromet/shared/domain").MaskResult): Promise<boolean> {
+  async updateMaskResult(uuid: string, maskResult: import("@panpath/shared/domain").MaskResult): Promise<boolean> {
     await this.ensureSchema();
     const rows = await this.db
       .update(recordsTable)

@@ -1,6 +1,6 @@
-import * as SharedContracts from "@thyromet/shared/contracts";
+import * as SharedContracts from "@panpath/shared/contracts";
 
-const E2E_STORAGE_KEY = "thyromet.alof.timeoutSeconds";
+const E2E_STORAGE_KEY = "panpath.alof.timeoutSeconds";
 
 export const resolveIdleTimeoutMs = (): number => {
   if (typeof window !== "undefined") {

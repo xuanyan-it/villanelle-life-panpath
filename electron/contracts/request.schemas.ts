@@ -37,8 +37,8 @@ import {
   BaseUserDeleteRequestSchema,
   BaseUserListRequestSchema,
   BaseUserLoginRequestSchema
-} from "@thyromet/shared/contracts/base";
-import { GenderSchema, SampleTypeSchema } from "@thyromet/shared/domain";
+} from "@panpath/shared/contracts/base";
+import { GenderSchema, SampleTypeSchema } from "@panpath/shared/domain";
 
 export const PlatformIpcChannel = {
   userLogin: "userLogin",

@@ -97,7 +97,7 @@ test.describe("web app e2e", () => {
   test("auto protects workspace after configured idle timeout", async ({ page, request }) => {
     const account = await seedAccount(request);
     await page.addInitScript(() => {
-      window.localStorage.setItem("thyromet.alof.timeoutSeconds", "2");
+      window.localStorage.setItem("panpath.alof.timeoutSeconds", "2");
     });
 
     await loginByUI(page, account);

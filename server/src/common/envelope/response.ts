@@ -1,4 +1,4 @@
-import { toErrorEnvelope, toSuccessEnvelope } from "@thyromet/shared/contracts/envelope.helpers";
+import { toErrorEnvelope, toSuccessEnvelope } from "@panpath/shared/contracts/envelope.helpers";
 
 type ItemParser<T> = { parse: (input: unknown) => T };
 type ResponseCode = 0 | 1;

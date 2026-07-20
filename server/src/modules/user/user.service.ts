@@ -1,7 +1,7 @@
 import { Inject, Injectable } from "@nestjs/common";
 
-import { deleteUsers, listUsers } from "@thyromet/shared/application";
-import type { UserRepositoryPort } from "@thyromet/shared/domain";
+import { deleteUsers, listUsers } from "@panpath/shared/application";
+import type { UserRepositoryPort } from "@panpath/shared/domain";
 
 import { PERSISTENCE_REPOSITORY_TOKEN } from "../../common/di/tokens";
 import type { PersistenceRepository } from "../persistence/persistence.repository";

@@ -5,7 +5,7 @@ import type { INestApplication } from "@nestjs/common";
 import { NestFactory } from "@nestjs/core";
 import type { NextFunction, Request, Response } from "express";
 import cookieParser from "cookie-parser";
-import { SharedClientErrorMessage } from "@thyromet/shared/contracts";
+import { SharedClientErrorMessage } from "@panpath/shared/contracts";
 
 import { AppModule } from "./app.module";
 import { createServerLogger } from "./common/logging/logger.factory";

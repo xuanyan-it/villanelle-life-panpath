@@ -23,7 +23,7 @@ importers:
 
   electron:
     dependencies:
-      '@thyromet/shared':
+      '@panpath/shared':
         specifier: workspace:*
         version: link:../shared
       argon2:
@@ -72,15 +72,15 @@ importers:
       '@ant-design/pro-components':
         specifier: ^2.8.10
         version: 2.8.10(antd@5.29.3(date-fns@2.30.0)(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(rc-field-form@2.7.1(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
+      '@panpath/shared':
+        specifier: workspace:*
+        version: link:../shared
       '@react-pdf/renderer':
         specifier: ^4.3.1
         version: 4.3.2(react@18.3.1)
       '@reduxjs/toolkit':
         specifier: ^2.11.0
         version: 2.11.0(react-redux@9.2.0(@types/react@18.3.28)(react@18.3.1)(redux@5.0.1))(react@18.3.1)
-      '@thyromet/shared':
-        specifier: workspace:*
-        version: link:../shared
       antd:
         specifier: ^5.22.2
         version: 5.29.3(date-fns@2.30.0)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
@@ -178,7 +178,7 @@ importers:
       '@nestjs/platform-express':
         specifier: ^11.1.6
         version: 11.1.16(@nestjs/common@11.1.15(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@11.1.15)
-      '@thyromet/shared':
+      '@panpath/shared':
         specifier: workspace:*
         version: link:../shared
       argon2:

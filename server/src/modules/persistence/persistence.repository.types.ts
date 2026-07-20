@@ -1,4 +1,4 @@
-import type { InstituteCredential, InstituteCredentialRepositoryPort } from "@thyromet/shared/application";
+import type { InstituteCredential, InstituteCredentialRepositoryPort } from "@panpath/shared/application";
 import type {
   MaskResult,
   QueryResult,
@@ -8,7 +8,7 @@ import type {
   SampleRecord,
   User,
   UserRepositoryPort
-} from "@thyromet/shared/domain";
+} from "@panpath/shared/domain";
 
 export type UserFilters = Parameters<UserRepositoryPort["list"]>[0];
 export type UserCreateInput = Parameters<UserRepositoryPort["create"]>[0];

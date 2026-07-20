@@ -12,16 +12,16 @@ export default defineConfig(({ mode }) => {
     plugins: [react()],
     resolve: {
       alias: {
-        "@thyromet/shared/contracts": path.resolve(__dirname, "../shared/src/contracts/index.ts"),
-        "@thyromet/shared/contracts/base": path.resolve(
+        "@panpath/shared/contracts": path.resolve(__dirname, "../shared/src/contracts/index.ts"),
+        "@panpath/shared/contracts/base": path.resolve(
           __dirname,
           "../shared/src/contracts/base/index.ts",
         ),
-        "@thyromet/shared/application": path.resolve(
+        "@panpath/shared/application": path.resolve(
           __dirname,
           "../shared/src/application/index.ts",
         ),
-        "@thyromet/shared/domain": path.resolve(
+        "@panpath/shared/domain": path.resolve(
           __dirname,
           "../shared/src/domain/index.ts",
         ),

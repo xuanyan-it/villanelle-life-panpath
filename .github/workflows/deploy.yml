@@ -42,12 +42,12 @@ jobs:
           set -euo pipefail
           docker build \
             -f docker/api-python-base.Dockerfile \
-            -t villanellelifethyromet-python-ml-base:latest \
+            -t panpath-python-ml-base:latest \
             --build-arg PIP_INDEX_URL="${PIP_INDEX_URL:-https://pypi.org/simple}" \
             .
           docker compose build \
             --build-arg PIP_INDEX_URL="${PIP_INDEX_URL:-https://pypi.org/simple}" \
-            --build-arg PYTHON_BASE_IMAGE="villanellelifethyromet-python-ml-base:latest"
+            --build-arg PYTHON_BASE_IMAGE="panpath-python-ml-base:latest"
 
       - name: Start database
         run: docker compose up -d db
@@ -57,7 +57,7 @@ jobs:
           set -euo pipefail
           i=1
           while [ "$i" -le 30 ]; do
-            if docker compose exec -T db pg_isready -h 127.0.0.1 -p 5432 -U postgres -d "${POSTGRES_DB:-thyromet_service}"; then
+            if docker compose exec -T db pg_isready -h 127.0.0.1 -p 5432 -U postgres -d "${POSTGRES_DB:-panpath_service}"; then
               exit 0
             fi
             if [ "$i" -eq 30 ]; then
@@ -96,7 +96,7 @@ jobs:
       - name: Record rollback candidate SHA
         run: |
           set -euo pipefail
-          DEPLOY_STATE_DIR="${HOME}/.thyromet-deploy-state"
+          DEPLOY_STATE_DIR="${HOME}/.panpath-deploy-state"
           ROLLBACK_CANDIDATE_FILE="${DEPLOY_STATE_DIR}/last_test_before_sha"
           BEFORE_SHA="${{ github.event.before }}"
           mkdir -p "${DEPLOY_STATE_DIR}"
@@ -136,7 +136,7 @@ jobs:
             export POSTGRES_PASSWORD='${{ secrets.POSTGRES_PASSWORD }}'
             export JWT_SECRET='${{ secrets.JWT_SECRET }}'
             export PIP_INDEX_URL='${{ vars.PIP_INDEX_URL }}'
-            export PYTHON_BASE_IMAGE='villanellelifethyromet-python-ml-base:latest'
+            export PYTHON_BASE_IMAGE='panpath-python-ml-base:latest'
             export DOCKER_BUILDKIT=1
             export COMPOSE_DOCKER_CLI_BUILD=1
             echo ">>> deploy_prod: env exported (POSTGRES_PASSWORD len=${#POSTGRES_PASSWORD}, JWT_SECRET len=${#JWT_SECRET})"
@@ -152,7 +152,7 @@ jobs:
             docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d db
             i=1
             while [ "$i" -le 30 ]; do
-              if docker compose -f docker-compose.yml -f docker-compose.prod.yml exec -T db pg_isready -h 127.0.0.1 -p 5432 -U postgres -d "${POSTGRES_DB:-thyromet_service}"; then
+              if docker compose -f docker-compose.yml -f docker-compose.prod.yml exec -T db pg_isready -h 127.0.0.1 -p 5432 -U postgres -d "${POSTGRES_DB:-panpath_service}"; then
                 break
               fi
               if [ "$i" -eq 30 ]; then

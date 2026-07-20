@@ -3,7 +3,7 @@ import type { Key } from "react";
 import type {
   BaseResponse as SharedBaseResponse,
   QueryResponseData as SharedQueryResponseData
-} from "@thyromet/shared/contracts";
+} from "@panpath/shared/contracts";
 import type {
   BaseInstituteCreateRequest,
   BaseInstituteCredentialRequest,
@@ -24,17 +24,17 @@ import type {
   BaseUserListRequest,
   BaseUserLoginRequest,
   BaseUserSummary
-} from "@thyromet/shared/contracts/base";
+} from "@panpath/shared/contracts/base";
 import type {
   EvaluationStatus as DomainEvaluationStatus,
   Gender as DomainGenderValue,
   SampleType as DomainSampleTypeValue,
   UserRole as SharedUserRole
-} from "@thyromet/shared/domain";
+} from "@panpath/shared/domain";
 import {
   Gender as DomainGender,
   SampleType as DomainSampleType
-} from "@thyromet/shared/domain";
+} from "@panpath/shared/domain";
 export interface ElectronRuntime {
   isElectronRuntime: boolean;
 }

@@ -2,13 +2,13 @@ import { describe, expect, it, vi } from "vitest";
 
 import { AuthService } from "../auth.service";
 
-import { SharedClientErrorMessage } from "@thyromet/shared/contracts";
+import { SharedClientErrorMessage } from "@panpath/shared/contracts";
 import { PersistenceConflictError } from "../../persistence/persistence.repository.types";
 
 const loginUserMock = vi.fn();
 const createUserMock = vi.fn();
 
-vi.mock("@thyromet/shared/application", () => ({
+vi.mock("@panpath/shared/application", () => ({
   loginUser: (...args: unknown[]) => loginUserMock(...args),
   createUser: (...args: unknown[]) => createUserMock(...args),
 }));

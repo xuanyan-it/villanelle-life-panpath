@@ -1,4 +1,4 @@
-﻿# frontend README
+# frontend README
 
 ## 1. 包定位
 
@@ -21,32 +21,32 @@
 
 1. 开发启动
 ```bash
-pnpm --filter @thyromet/frontend dev
+pnpm --filter @panpath/frontend dev
 ```
 
 2. Web 构建
 ```bash
-pnpm --filter @thyromet/frontend build
+pnpm --filter @panpath/frontend build
 ```
 
 3. Electron 目标构建
 ```bash
-pnpm --filter @thyromet/frontend build:electron
+pnpm --filter @panpath/frontend build:electron
 ```
 
 4. 类型检查
 ```bash
-pnpm --filter @thyromet/frontend typecheck
+pnpm --filter @panpath/frontend typecheck
 ```
 
 5. 单元测试
 ```bash
-pnpm --filter @thyromet/frontend test
+pnpm --filter @panpath/frontend test
 ```
 
 6. E2E 测试
 ```bash
-pnpm --filter @thyromet/frontend test:e2e
+pnpm --filter @panpath/frontend test:e2e
 ```
 
 ## 5. 目录结构

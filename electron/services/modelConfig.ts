@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 
-import { BaseModelConfigSchema, type BaseModelConfig } from "@thyromet/shared/contracts/base";
+import { BaseModelConfigSchema, type BaseModelConfig } from "@panpath/shared/contracts/base";
 
 const DEFAULT_MODEL_CONFIG: BaseModelConfig = {
   modelVersion: "LNM-1.0",

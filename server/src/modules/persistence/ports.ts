@@ -1,5 +1,5 @@
-import type { InstituteCredentialRepositoryPort } from "@thyromet/shared/application";
-import type { AuthTokenPort, RecordRepositoryPort, UserRepositoryPort } from "@thyromet/shared/domain";
+import type { InstituteCredentialRepositoryPort } from "@panpath/shared/application";
+import type { AuthTokenPort, RecordRepositoryPort, UserRepositoryPort } from "@panpath/shared/domain";
 
 import { issueAccessJwt } from "../../common/auth/jwt";
 

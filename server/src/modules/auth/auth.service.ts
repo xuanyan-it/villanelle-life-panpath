@@ -1,10 +1,10 @@
 import { Inject, Injectable } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 
-import { createUser, loginUser } from "@thyromet/shared/application";
-import { SharedClientErrorMessage } from "@thyromet/shared/contracts";
-import type { UserRole } from "@thyromet/shared/domain";
-import type { InstituteRepositoryPort } from "@thyromet/shared/domain";
+import { createUser, loginUser } from "@panpath/shared/application";
+import { SharedClientErrorMessage } from "@panpath/shared/contracts";
+import type { UserRole } from "@panpath/shared/domain";
+import type { InstituteRepositoryPort } from "@panpath/shared/domain";
 
 import { PERSISTENCE_REPOSITORY_TOKEN } from "../../common/di/tokens";
 import type { PersistenceRepository } from "../persistence/persistence.repository";

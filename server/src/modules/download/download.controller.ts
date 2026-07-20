@@ -3,7 +3,7 @@ import path from "node:path";
 
 import { BadRequestException, Controller, Get, Inject, NotFoundException, Query, Res } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
-import { DEFAULT_TEMPLATE_FILENAME, normalizeTemplateFilename, SharedClientErrorMessage } from "@thyromet/shared/contracts";
+import { DEFAULT_TEMPLATE_FILENAME, normalizeTemplateFilename, SharedClientErrorMessage } from "@panpath/shared/contracts";
 
 import { Public } from "../../common/http/decorators/public.decorator";
 import { resolveServerTemplateDir } from "../model/model-config";

@@ -1,4 +1,4 @@
-﻿# server README
+# server README
 
 ## 1. 包定位
 
@@ -22,37 +22,37 @@
 
 1. 开发启动
 ```bash
-pnpm --filter @thyromet/server dev
+pnpm --filter @panpath/server dev
 ```
 
 2. 构建
 ```bash
-pnpm --filter @thyromet/server build
+pnpm --filter @panpath/server build
 ```
 
 3. 运行构建产物
 ```bash
-pnpm --filter @thyromet/server start
+pnpm --filter @panpath/server start
 ```
 
 4. 类型检查与静态检查
 ```bash
-pnpm --filter @thyromet/server typecheck
-pnpm --filter @thyromet/server lint
+pnpm --filter @panpath/server typecheck
+pnpm --filter @panpath/server lint
 ```
 
 5. 测试
 ```bash
-pnpm --filter @thyromet/server test
-pnpm --filter @thyromet/server test:e2e:mock
-pnpm --filter @thyromet/server test:e2e:real
-pnpm --filter @thyromet/server test:e2e
+pnpm --filter @panpath/server test
+pnpm --filter @panpath/server test:e2e:mock
+pnpm --filter @panpath/server test:e2e:real
+pnpm --filter @panpath/server test:e2e
 ```
 
 6. 迁移
 ```bash
-pnpm --filter @thyromet/server db:migrate
-pnpm --filter @thyromet/server db:generate
+pnpm --filter @panpath/server db:migrate
+pnpm --filter @panpath/server db:generate
 ```
 
 ## 5. 配置基线

@@ -43,7 +43,7 @@ jobs:
       - name: Roll back test deployment
         run: |
           set -euo pipefail
-          DEPLOY_STATE_DIR="${HOME}/.thyromet-deploy-state"
+          DEPLOY_STATE_DIR="${HOME}/.panpath-deploy-state"
           LAST_BEFORE_FILE="${DEPLOY_STATE_DIR}/last_test_before_sha"
           LAST_SUCCESS_FILE="${DEPLOY_STATE_DIR}/last_successful_test_sha"
           INPUT_SHA="${{ github.event.inputs.rollback_sha }}"
@@ -94,17 +94,17 @@ jobs:
           deploy_current_checkout() {
             docker build \
               -f docker/api-python-base.Dockerfile \
-              -t villanellelifethyromet-python-ml-base:latest \
+              -t panpath-python-ml-base:latest \
               --build-arg PIP_INDEX_URL="${PIP_INDEX_URL:-https://pypi.org/simple}" \
               .
             docker compose build \
               --build-arg PIP_INDEX_URL="${PIP_INDEX_URL:-https://pypi.org/simple}" \
-              --build-arg PYTHON_BASE_IMAGE="villanellelifethyromet-python-ml-base:latest"
+              --build-arg PYTHON_BASE_IMAGE="panpath-python-ml-base:latest"
             docker compose up -d db
 
             i=1
             while [ "$i" -le 30 ]; do
-              if docker compose exec -T db pg_isready -h 127.0.0.1 -p 5432 -U postgres -d "${POSTGRES_DB:-thyromet_service}"; then
+              if docker compose exec -T db pg_isready -h 127.0.0.1 -p 5432 -U postgres -d "${POSTGRES_DB:-panpath_service}"; then
                 break
               fi
               if [ "$i" -eq 30 ]; then

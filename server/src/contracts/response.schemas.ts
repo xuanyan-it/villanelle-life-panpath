@@ -5,7 +5,7 @@ import {
   createErrorEnvelopeSchema,
   createQueryResultSchema,
   createSuccessEnvelopeSchema
-} from "@thyromet/shared/contracts";
+} from "@panpath/shared/contracts";
 import {
   type BaseAuthResult,
   type BaseInstitute,
@@ -24,8 +24,8 @@ import {
   BatchEnqueueEvaluationJobResponseSchema,
   ActiveEvaluationJobsResponseSchema,
   BaseUserSchema
-} from "@thyromet/shared/contracts/base";
-import { GenderSchema, SampleTypeSchema } from "@thyromet/shared/domain";
+} from "@panpath/shared/contracts/base";
+import { GenderSchema, SampleTypeSchema } from "@panpath/shared/domain";
 
 export const ServerUserSchema = BaseUserSchema;
 export const ServerUserSummarySchema = BaseUserSummarySchema;

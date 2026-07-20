@@ -2,7 +2,7 @@
 
 ## 目的
 
-本目录存放 ThyroMet 重构相关的架构决策记录（Architecture Decision Record, ADR）。
+本目录存放 PanPath 重构相关的架构决策记录（Architecture Decision Record, ADR）。
 每个 ADR 对应一个可追踪的关键技术决策。
 
 ## ADR 标准结构

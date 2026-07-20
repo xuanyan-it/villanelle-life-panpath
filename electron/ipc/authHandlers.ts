@@ -1,4 +1,4 @@
-import { SharedClientErrorMessage } from "@thyromet/shared/contracts";
+import { SharedClientErrorMessage } from "@panpath/shared/contracts";
 import {
   ElectronInstituteCreateRequestSchema,
   ElectronInstituteCredentialRequestSchema,

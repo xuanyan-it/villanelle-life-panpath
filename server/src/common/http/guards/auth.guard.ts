@@ -7,7 +7,7 @@ import {
 } from "@nestjs/common";
 import type { ConfigService } from "@nestjs/config";
 import type { Reflector } from "@nestjs/core";
-import { SharedClientErrorMessage } from "@thyromet/shared/contracts";
+import { SharedClientErrorMessage } from "@panpath/shared/contracts";
 import { TokenExpiredError } from "jsonwebtoken";
 
 import { verifyAccessJwt } from "../../auth/jwt";
@@ -37,7 +37,7 @@ export class AuthGuard implements CanActivate {
     if (isPublic) return true;
 
     const request = context.switchToHttp().getRequest();
-    const cookieName = this.configService.get<string>("AUTH_COOKIE_NAME", "thyromet_at");
+    const cookieName = this.configService.get<string>("AUTH_COOKIE_NAME", "panpath_at");
     const cookieToken = parseCookieToken(request.cookies, cookieName);
     const token = cookieToken;
 

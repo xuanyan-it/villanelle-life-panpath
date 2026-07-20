@@ -2,7 +2,7 @@ import { BadRequestException, HttpException, HttpStatus } from "@nestjs/common";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { AllExceptionsFilter } from "../filters/all-exceptions.filter";
-import { SharedClientErrorMessage } from "@thyromet/shared/contracts";
+import { SharedClientErrorMessage } from "@panpath/shared/contracts";
 
 const createHost = () => {
   const response = {

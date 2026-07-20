@@ -32,7 +32,7 @@ import {
   BaseUserDeleteRequestSchema,
   BaseUserListRequestSchema,
   BaseUserLoginRequestSchema
-} from "@thyromet/shared/contracts/base";
+} from "@panpath/shared/contracts/base";
 
 export const ServerApiPath = {
   userLogin: "/api/user/login",

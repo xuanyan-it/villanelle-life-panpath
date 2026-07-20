@@ -3,7 +3,7 @@ import path from "node:path";
 
 import type { LogLevel, LoggerService } from "@nestjs/common";
 import pino, { destination, type Logger as PinoLogger } from "pino";
-import { sanitizeLogMessage, sanitizeLogValue } from "@thyromet/shared/contracts/log-redaction";
+import { sanitizeLogMessage, sanitizeLogValue } from "@panpath/shared/contracts/log-redaction";
 
 const DEFAULT_NEST_LEVELS: LogLevel[] = ["log", "warn", "error"];
 const DEFAULT_LOG_MAX_SIZE_BYTES = 10 * 1024 * 1024;

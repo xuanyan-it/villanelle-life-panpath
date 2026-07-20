@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { parseEnv } from "@thyromet/shared/config";
+import { parseEnv } from "@panpath/shared/config";
 
 const parseJwtExpiresSeconds = (value: string): number | null => {
   const normalized = value.trim().toLowerCase();
@@ -42,7 +42,7 @@ export const serverEnvSchema = z
     SERVICE_PYTHON_CMD: z.string().optional(),
     JWT_SECRET: z.string().min(16).default("dev-change-me-please"),
     JWT_EXPIRES_IN: z.string().default("24h"),
-    AUTH_COOKIE_NAME: z.string().default("thyromet_at"),
+    AUTH_COOKIE_NAME: z.string().default("panpath_at"),
   })
   .superRefine((value, ctx) => {
     if (!value.DATABASE_URL) {

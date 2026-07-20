@@ -1,4 +1,4 @@
-import { SharedClientErrorMessage } from "@thyromet/shared/contracts";
+import { SharedClientErrorMessage } from "@panpath/shared/contracts";
 import type { ZodType } from "zod";
 
 export const parseIpcPayload = <T>(schema: ZodType<T>, payload: unknown): T => {

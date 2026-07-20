@@ -1,8 +1,8 @@
 import { Controller, Get, Inject, ServiceUnavailableException } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 
-import { BaseModelConfigSchema, BaseRuntimeProfileSchema } from "@thyromet/shared/contracts/base";
-import { SharedClientErrorMessage } from "@thyromet/shared/contracts";
+import { BaseModelConfigSchema, BaseRuntimeProfileSchema } from "@panpath/shared/contracts/base";
+import { SharedClientErrorMessage } from "@panpath/shared/contracts";
 
 import { ok } from "../../common/envelope/response";
 import { Public } from "../../common/http/decorators/public.decorator";

@@ -1,8 +1,8 @@
 import { randomUUID } from "node:crypto";
 
-import type { AuditEvent } from "@thyromet/shared/contracts";
-import { buildAuditEvent } from "@thyromet/shared/contracts";
-import { sanitizeLogValue } from "@thyromet/shared/contracts/log-redaction";
+import type { AuditEvent } from "@panpath/shared/contracts";
+import { buildAuditEvent } from "@panpath/shared/contracts";
+import { sanitizeLogValue } from "@panpath/shared/contracts/log-redaction";
 import type { Request } from "express";
 import { createSanitizedLogger } from "../logging/sanitized-logger";
 

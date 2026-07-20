@@ -7,7 +7,7 @@ import {
   DEFAULT_TEMPLATE_FILENAME,
   SharedClientErrorMessage,
   normalizeTemplateFilename
-} from "@thyromet/shared/contracts";
+} from "@panpath/shared/contracts";
 
 import { createSanitizedLogger } from "../../common/logging/sanitized-logger";
 import { resolveServerTemplateDir } from "../model/model-config";

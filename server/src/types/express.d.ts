@@ -1,4 +1,4 @@
-import type { UserRole } from "@thyromet/shared/domain";
+import type { UserRole } from "@panpath/shared/domain";
 
 type AuthUser = {
   uuid?: string;

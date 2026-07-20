@@ -1,4 +1,4 @@
-﻿# electron README
+# electron README
 
 ## 1. 包定位
 
@@ -15,34 +15,34 @@
 
 1. 开发启动
 ```bash
-pnpm --filter @thyromet/electron dev
+pnpm --filter @panpath/electron dev
 ```
 
 2. 构建
 ```bash
-pnpm --filter @thyromet/electron build
+pnpm --filter @panpath/electron build
 ```
 
 3. 类型检查
 ```bash
-pnpm --filter @thyromet/electron typecheck
+pnpm --filter @panpath/electron typecheck
 ```
 
 4. 单元测试
 ```bash
-pnpm --filter @thyromet/electron test
+pnpm --filter @panpath/electron test
 ```
 
 5. E2E 测试
 ```bash
-pnpm --filter @thyromet/electron test:e2e
+pnpm --filter @panpath/electron test:e2e
 ```
 
 6. 打包
 ```bash
-pnpm --filter @thyromet/electron package:dir
-pnpm --filter @thyromet/electron package:win
-pnpm --filter @thyromet/electron package:win:nsis
+pnpm --filter @panpath/electron package:dir
+pnpm --filter @panpath/electron package:win
+pnpm --filter @panpath/electron package:win:nsis
 ```
 
 ## 4. 运行时核心点

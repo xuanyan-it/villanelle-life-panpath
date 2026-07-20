@@ -1,6 +1,6 @@
 import { BadRequestException, Body, ConflictException, Controller, HttpCode, Inject, Post, Res } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
-import { SharedClientErrorMessage } from "@thyromet/shared/contracts";
+import { SharedClientErrorMessage } from "@panpath/shared/contracts";
 import type { Response } from "express";
 
 import {
@@ -43,7 +43,7 @@ export class InstituteController {
   ) {}
 
   private getCookieName(): string {
-    return this.configService.get<string>("AUTH_COOKIE_NAME", "thyromet_at");
+    return this.configService.get<string>("AUTH_COOKIE_NAME", "panpath_at");
   }
 
   private isProduction(): boolean {

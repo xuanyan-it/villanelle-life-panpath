@@ -1,5 +1,5 @@
 import { Logger, type LoggerService } from "@nestjs/common";
-import { sanitizeLogMessage, sanitizeLogValue } from "@thyromet/shared/contracts/log-redaction";
+import { sanitizeLogMessage, sanitizeLogValue } from "@panpath/shared/contracts/log-redaction";
 
 const toLogText = (value: unknown): string => {
   const sanitized = sanitizeLogValue(value);

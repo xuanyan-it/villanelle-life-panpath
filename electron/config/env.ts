@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { commonEnvSchema, parseEnv } from "@thyromet/shared/config";
+import { commonEnvSchema, parseEnv } from "@panpath/shared/config";
 
 export const electronEnvSchema = commonEnvSchema.extend({
   PORTABLE_EXECUTABLE_DIR: z.string().optional(),

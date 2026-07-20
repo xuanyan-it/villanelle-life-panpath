@@ -1,18 +1,18 @@
 import { describe, expect, it, vi } from "vitest";
 
-vi.mock("@thyromet/shared/application", () => ({
+vi.mock("@panpath/shared/application", () => ({
   createRecord: vi.fn(),
   listRecords: vi.fn(),
   deleteRecords: vi.fn(),
   updateRecord: vi.fn()
 }));
 
-import type { RecordDraft, RecordUpdate } from "@thyromet/shared/domain";
-import type { RecordRepositoryPort } from "@thyromet/shared/domain";
+import type { RecordDraft, RecordUpdate } from "@panpath/shared/domain";
+import type { RecordRepositoryPort } from "@panpath/shared/domain";
 
 describe("RecordService (wrapper)", () => {
   it("delegates createRecord and wires evaluator callback", async () => {
-    const shared = await import("@thyromet/shared/application");
+    const shared = await import("@panpath/shared/application");
     const createRecordMock = shared.createRecord as unknown as vi.Mock;
 
     const recordEvaluator = {
@@ -57,7 +57,7 @@ describe("RecordService (wrapper)", () => {
   });
 
   it("delegates list/delete/update calls", async () => {
-    const shared = await import("@thyromet/shared/application");
+    const shared = await import("@panpath/shared/application");
     const createRecordMock = shared.createRecord as unknown as vi.Mock;
     const listRecordsMock = shared.listRecords as unknown as vi.Mock;
     const deleteRecordsMock = shared.deleteRecords as unknown as vi.Mock;

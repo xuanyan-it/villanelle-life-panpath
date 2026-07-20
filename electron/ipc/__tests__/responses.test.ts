@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { SharedClientErrorMessage } from "@thyromet/shared/contracts";
+import { SharedClientErrorMessage } from "@panpath/shared/contracts";
 
 import { errorResponse, okResponse, toClientErrorMessage } from "../responses";
 

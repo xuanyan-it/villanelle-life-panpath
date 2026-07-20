@@ -6,9 +6,9 @@ import readline from "node:readline";
 import { Inject, Injectable, OnModuleDestroy } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 
-import type { PathologyPredictResponse } from "@thyromet/shared/application";
-import { SharedClientErrorMessage } from "@thyromet/shared/contracts";
-import type { MaskResult, RecordDraft } from "@thyromet/shared/domain";
+import type { PathologyPredictResponse } from "@panpath/shared/application";
+import { SharedClientErrorMessage } from "@panpath/shared/contracts";
+import type { MaskResult, RecordDraft } from "@panpath/shared/domain";
 import { createSanitizedLogger } from "../../common/logging/sanitized-logger";
 
 import { loadServerModelConfig, resolveServerModelDir } from "../model/model-config";

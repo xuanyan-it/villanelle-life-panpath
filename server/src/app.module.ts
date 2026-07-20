@@ -5,7 +5,7 @@ import { Module } from "@nestjs/common";
 import { ConfigModule, ConfigService } from "@nestjs/config";
 import { APP_FILTER, APP_GUARD, APP_INTERCEPTOR, Reflector } from "@nestjs/core";
 
-import { resolveNodeEnv } from "@thyromet/shared/config";
+import { resolveNodeEnv } from "@panpath/shared/config";
 
 import { AllExceptionsFilter } from "./common/http/filters/all-exceptions.filter";
 import { AuthGuard } from "./common/http/guards/auth.guard";

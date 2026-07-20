@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 
-import { BaseModelConfigSchema, type BaseRuntimeProfile } from "@thyromet/shared/contracts/base";
+import { BaseModelConfigSchema, type BaseRuntimeProfile } from "@panpath/shared/contracts/base";
 
 import { getDBPath } from "../database";
 

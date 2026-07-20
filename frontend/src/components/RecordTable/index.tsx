@@ -481,7 +481,7 @@ const RecordTable = () => {
         " - ",
         record.hospitalName,
         " - ",
-        t("recordTable_printConfirmation_reportName_Thyromet"),
+        t("recordTable_printConfirmation_reportName_PanPath"),
       ),
     );
     resetReviewerState();

@@ -1,4 +1,4 @@
-# ThyroMet 项目模板文档
+# PanPath 项目模板文档
 
 > 版本：1.0.0 | 更新日期：2026-07-09
 
@@ -27,7 +27,7 @@
 ## 2. 项目结构速览
 
 ```
-thyromet-template/
+panpath-template/
 ├── frontend/          # Vite + React 前端（Web & Electron 共用）
 │   ├── src/
 │   │   ├── api/       # API 适配层（webApi.ts / electronApi.ts）
@@ -142,14 +142,14 @@ thyromet-template/
 
 ```bash
 # 1. 克隆模板仓库
-git clone <thyromet-template-repo-url> my-new-project
+git clone <panpath-template-repo-url> my-new-project
 cd my-new-project
 
 # 2. 移除模板的 git 历史，初始化你自己的仓库
 rm -rf .git
 git init
 git add -A
-git commit -m "chore: init from thyromet-template"
+git commit -m "chore: init from panpath-template"
 
 # 3. 安装依赖
 pnpm install
@@ -165,7 +165,7 @@ pnpm install
 | `server/package.json` | `name` | 改为 `@your-project/server` |
 | `electron/package.json` | `name` | 改为 `@your-project/electron` |
 | `shared/package.json` | `name` | 改为 `@your-project/shared` |
-| `docker-compose.yml` | image 名称 | 替换 `villanellelifethyromet-*` |
+| `docker-compose.yml` | image 名称 | 替换 `panpath-*` |
 | `electron/electron-builder.*.yml` | `appId`, `productName` | 桌面应用标识 |
 | `.env` | `POSTGRES_PASSWORD`, `JWT_SECRET` | 生成强随机值 |
 
@@ -179,7 +179,7 @@ PostgreSQL 16      # server 运行必需
 Playwright 浏览器  # e2e 测试必需
 
 # 安装 Playwright 浏览器
-pnpm --filter @thyromet/frontend test:e2e:install
+pnpm --filter @panpath/frontend test:e2e:install
 ```
 
 ### 5.4 启动开发环境

@@ -1,5 +1,5 @@
 import { ipcMain } from "electron";
-import { SharedClientErrorMessage } from "@thyromet/shared/contracts";
+import { SharedClientErrorMessage } from "@panpath/shared/contracts";
 import type { ZodType } from "zod";
 
 import type { IpcContext } from "./context";

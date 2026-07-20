@@ -1,5 +1,5 @@
 import path from "node:path";
-import { SharedClientErrorMessage } from "@thyromet/shared/contracts";
+import { SharedClientErrorMessage } from "@panpath/shared/contracts";
 import {
   ElectronActiveEvaluationJobsRequestSchema,
   ElectronBatchEnqueueEvaluationJobRequestSchema,

@@ -9,8 +9,8 @@ import {
   BaseInstituteCredentialSchema,
   BaseRecordResponseSchema,
   BaseUserSummarySchema
-} from "@thyromet/shared/contracts/base";
-import { type QueryResponseData, createQueryResultSchema, createSuccessEnvelopeSchema } from "@thyromet/shared/contracts";
+} from "@panpath/shared/contracts/base";
+import { type QueryResponseData, createQueryResultSchema, createSuccessEnvelopeSchema } from "@panpath/shared/contracts";
 
 import { ElectronGenderSchema, ElectronSampleTypeSchema } from "./request.schemas";
 
