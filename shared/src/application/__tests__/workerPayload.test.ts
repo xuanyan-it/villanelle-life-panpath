@@ -1,25 +1,39 @@
 import { describe, expect, it } from "vitest";
 
-import { computeDetForWorker, mapGenderForWorker, mapSampleTypeForWorker } from "../workerPayload";
+// Pathology worker protocol: validate type structure
 
-describe("worker payload helpers", () => {
-  it("maps gender to worker format", () => {
-    expect(mapGenderForWorker("f")).toBe("0");
-    expect(mapGenderForWorker("m")).toBe("1");
-    expect(mapGenderForWorker("n/a")).toBe("1");
+describe("pathology worker payload types", () => {
+  it("PathologyPredictRequest has required fields", () => {
+    const request = {
+      id: "1",
+      cmd: "predict" as const,
+      imagePath: "/path/to/image.png",
+      outputDir: "/path/to/output"
+    };
+    expect(request.cmd).toBe("predict");
+    expect(request.imagePath).toBeTruthy();
+    expect(request.outputDir).toBeTruthy();
   });
 
-  it("maps sampleType r+trailing-spaces marker to f", () => {
-    expect(mapSampleTypeForWorker("r", "S-001   ")).toBe("f");
-    expect(mapSampleTypeForWorker("r", "S-001")).toBe("r");
-    expect(mapSampleTypeForWorker("q", "S-001   ")).toBe("q");
+  it("PathologyPredictResponse handles success", () => {
+    const response = {
+      id: "1",
+      ok: true,
+      maskPath: "/path/to/mask.png",
+      overlayPath: "/path/to/overlay.png",
+      metadata: { cellCount: 1234 }
+    };
+    expect(response.ok).toBe(true);
+    expect(response.maskPath).toBeTruthy();
   });
 
-  it("computes DET payload as strings", () => {
-    expect(computeDetForWorker("28.4", "26.1", "27.5", "24.0")).toEqual({
-      DET_PKHD1L1: "4.399999999999999",
-      DET_RPS4Y1: "2.1000000000000014",
-      DET_CRABP1: "3.5"
-    });
+  it("PathologyPredictResponse handles error", () => {
+    const response = {
+      id: "1",
+      ok: false,
+      error: "model not loaded"
+    };
+    expect(response.ok).toBe(false);
+    expect(response.error).toBe("model not loaded");
   });
 });

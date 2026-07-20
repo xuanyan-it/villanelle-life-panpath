@@ -49,7 +49,7 @@ export type ApiType = {
     searchKeyword?: string;
   }): Promise<BaseResponse<QueryResponseData>>;
   createSampleRecords(
-    recordList: SampleRecordRequestPayload
+    formData: FormData
   ): Promise<SampleRecordResponsePayload>;
   evaluationJobStatus(params: { jobUuid: string; instituteName: string }): Promise<EvaluationJobStatusResponsePayload>;
   batchEnqueueEvaluationJobs(payload: {

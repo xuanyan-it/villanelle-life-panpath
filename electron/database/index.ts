@@ -684,7 +684,7 @@ export const createSampleRecords = async (
       result = "",
       isDeleted = 0,
       reviewerName = "",
-    } = record;
+    } = record as any;
     const insertSQL = `INSERT INTO sampleRecord (\
       hospitalName,\
       doctorName,\
@@ -786,7 +786,7 @@ export const updateSampleRecords = async (record: SampleRecord) => {
       result = "",
       isDeleted = 0,
       reviewerName,
-    } = record;
+    } = record as any;
     const updateSQL =
       "UPDATE sampleRecord SET \
       hospitalName = ?,\

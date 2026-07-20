@@ -49,15 +49,17 @@ const REQUIRED_SCHEMA = {
     "sampling_date",
     "reception_date",
     "test_date",
-    "rps4y1",
-    "pkhd1l1",
-    "crabp1",
-    "gapdh",
+    "image_path",
+    "image_filename",
+    "image_mime_type",
+    "mask_path",
+    "overlay_path",
+    "mask_metadata",
+    "evaluation_status",
     "tester_name",
     "checker_name",
     "reviewer_name",
     "other_info",
-    "result",
     "institute_name",
     "is_deleted"
   ]
@@ -98,15 +100,18 @@ const mapRecord = (row: RecordRow): SampleRecord => ({
   samplingDate: String(row.samplingDate ?? ""),
   receptionDate: String(row.receptionDate ?? ""),
   testDate: String(row.testDate ?? ""),
-  RPS4Y1: String(row.RPS4Y1 ?? ""),
-  PKHD1L1: String(row.PKHD1L1 ?? ""),
-  CRABP1: String(row.CRABP1 ?? ""),
-  GAPDH: String(row.GAPDH ?? ""),
+  imagePath: String(row.imagePath ?? ""),
+  imageFilename: String(row.imageFilename ?? ""),
+  imageMimeType: String(row.imageMimeType ?? ""),
+  // Mask fields (nullable)
+  maskPath: row.maskPath ? String(row.maskPath) : null,
+  overlayPath: row.overlayPath ? String(row.overlayPath) : null,
+  maskMetadata: row.maskMetadata ? (() => { try { return JSON.parse(String(row.maskMetadata)); } catch { return null; } })() : null,
+  evaluationStatus: String(row.evaluationStatus ?? "pending") as SampleRecord["evaluationStatus"],
   testerName: String(row.testerName ?? ""),
   checkerName: String(row.checkerName ?? ""),
   reviewerName: String(row.reviewerName ?? ""),
   otherInfo: String(row.otherInfo ?? ""),
-  result: String(row.result ?? ""),
   instituteName: String(row.instituteName ?? ""),
   isDeleted: Number(row.isDeleted ?? 0)
 });
@@ -387,7 +392,7 @@ export class PostgresPersistenceRepository implements PersistenceRepository {
     return { total: countRows[0]?.count ?? 0, result: rows.map(mapRecord) };
   }
 
-  async createRecord(payload: RecordCreatePayload, result: string): Promise<SampleRecord> {
+  async createRecord(payload: RecordCreatePayload, maskResult?: import("@thyromet/shared/domain").MaskResult | null): Promise<SampleRecord> {
     await this.ensureSchema();
     const rows = await this.db
       .insert(recordsTable)
@@ -403,20 +408,37 @@ export class PostgresPersistenceRepository implements PersistenceRepository {
         samplingDate: payload.samplingDate,
         receptionDate: payload.receptionDate,
         testDate: payload.testDate,
-        RPS4Y1: payload.RPS4Y1,
-        PKHD1L1: payload.PKHD1L1,
-        CRABP1: payload.CRABP1,
-        GAPDH: payload.GAPDH,
+        imagePath: payload.imagePath,
+        imageFilename: payload.imageFilename,
+        imageMimeType: payload.imageMimeType,
+        maskPath: maskResult?.maskPath ?? null,
+        overlayPath: maskResult?.overlayPath ?? null,
+        maskMetadata: maskResult?.metadata ? JSON.stringify(maskResult.metadata) : null,
+        evaluationStatus: maskResult ? "succeeded" : "pending",
         testerName: payload.testerName,
         checkerName: "",
         reviewerName: "",
         otherInfo: payload.otherInfo,
-        result,
         instituteName: payload.instituteName,
         isDeleted: 0
       })
       .returning();
     return mapRecord(this.firstOrThrow(rows, "failed to create record"));
+  }
+
+  async updateMaskResult(uuid: string, maskResult: import("@thyromet/shared/domain").MaskResult): Promise<boolean> {
+    await this.ensureSchema();
+    const rows = await this.db
+      .update(recordsTable)
+      .set({
+        maskPath: maskResult.maskPath,
+        overlayPath: maskResult.overlayPath ?? null,
+        maskMetadata: maskResult.metadata ? JSON.stringify(maskResult.metadata) : null,
+        evaluationStatus: "succeeded"
+      })
+      .where(eq(recordsTable.uuid, uuid))
+      .returning({ uuid: recordsTable.uuid });
+    return rows.length === 1;
   }
 
   async updateRecord(payload: RecordUpdatePayload): Promise<boolean> {
@@ -434,14 +456,9 @@ export class PostgresPersistenceRepository implements PersistenceRepository {
         samplingDate: payload.samplingDate,
         receptionDate: payload.receptionDate,
         testDate: payload.testDate,
-        RPS4Y1: payload.RPS4Y1,
-        PKHD1L1: payload.PKHD1L1,
-        CRABP1: payload.CRABP1,
-        GAPDH: payload.GAPDH,
         testerName: payload.testerName,
         reviewerName: payload.reviewerName,
         otherInfo: payload.otherInfo,
-        result: payload.result,
         instituteName: payload.instituteName,
         isDeleted: payload.isDeleted
       })

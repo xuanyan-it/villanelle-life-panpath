@@ -12,6 +12,7 @@ import {
   Steps,
   Tooltip,
   Typography,
+  message,
 } from "antd";
 import type { FormInstance, StepsProps } from "antd/lib";
 import dayjs from "dayjs";
@@ -39,7 +40,7 @@ import {
   SampleType,
 } from "../../types";
 import DraggableModal from "../DraggableModal";
-import GeneInfoForm from "./forms/GeneInfoForm";
+import PathologyImageUpload from "./forms/PathologyImageUpload";
 import ReviewForm from "./forms/ReviewForm";
 import SampleSourceForm from "./forms/SampleSourceForm";
 /* styles */
@@ -80,15 +81,10 @@ const NewRecord: React.FC = () => {
     sampleType: "",
     samplingDate: "",
     receptionDate: "",
-    RPS4Y1: "",
-    PKHD1L1: "",
-    CRABP1: "",
-    GAPDH: "",
     patientName: "",
     patientAge: "",
     doctorName: "",
     testerName: username,
-    // confirmed at submit
     otherInfo: "",
   };
   /* state */
@@ -106,13 +102,13 @@ const NewRecord: React.FC = () => {
   const [qualityControlType, setQualityControlType] =
     useState<QualityControlType>("positive");
   const [sampleSourceFormRef] = Form.useForm();
-  const [geneInfoFormRef] = Form.useForm();
   const [reviewFormRef] = Form.useForm();
   const [forms] = useState<FormInstance[]>([
     sampleSourceFormRef,
-    geneInfoFormRef,
     reviewFormRef,
   ]);
+  // Pathology image file state
+  const [imageFile, setImageFile] = useState<File | null>(null);
   const watchedSampleType = Form.useWatch(
     sampleRecordFormItems.sampleType.name,
     sampleSourceFormRef
@@ -138,7 +134,11 @@ const NewRecord: React.FC = () => {
     }
   };
   const handleFormReset = () => {
-    forms[currentStep].resetFields();
+    if (currentStep === 1) {
+      setImageFile(null);
+      return;
+    }
+    forms[currentStep]?.resetFields();
   };
   useEffect(() => {
     if (watchedSampleType === SampleType.QualityContral) {
@@ -174,6 +174,15 @@ const NewRecord: React.FC = () => {
   ]);
   const handleNext = async () => {
     try {
+      // Step 1 is image upload (no form validation needed)
+      if (currentStep === 1) {
+        if (!imageFile) {
+          message.warning("请先上传病理图片");
+          return;
+        }
+        setCurrentStep(currentStep + 1);
+        return;
+      }
       const formValues = await forms[currentStep].validateFields();
       if (
         currentStep === 0 &&
@@ -223,8 +232,11 @@ const NewRecord: React.FC = () => {
     setSubmitOpen(false);
   };
   const handleConfirmSubmit = async () => {
-    console.log("finally", formData);
     if (!formData.sampleType) {
+      return;
+    }
+    if (!imageFile) {
+      message.error("请上传病理图片");
       return;
     }
     const current = dayjs().toISOString();
@@ -233,8 +245,9 @@ const NewRecord: React.FC = () => {
       formData.sampleType,
       qualityControlType
     );
-    const payload = {
-      /*sample source basics */
+
+    // Build metadata payload (without image)
+    const metadata = {
       sampleId: mergedSampleId,
       sampleType: formData.sampleType,
       samplingDate: formData.samplingDate,
@@ -244,17 +257,17 @@ const NewRecord: React.FC = () => {
       patientName: formData.patientName,
       patientAge: formData.patientAge,
       doctorName: formData.doctorName,
-      /* gene */
-      PKHD1L1: formData.PKHD1L1,
-      RPS4Y1: formData.RPS4Y1,
-      CRABP1: formData.CRABP1,
-      GAPDH: formData.GAPDH,
       testDate: current,
-      /* review */
       testerName: username,
       otherInfo: formData.otherInfo,
       instituteName: instituteName,
+      evaluationAsync: true,
     };
+
+    // Build FormData with image file + metadata JSON
+    const fd = new FormData();
+    fd.append("image", imageFile);
+    fd.append("metadata", JSON.stringify(metadata));
 
     const sessionKey = "evaluation_job_single_mvp";
     const clearSingleQueue = () => {
@@ -264,19 +277,16 @@ const NewRecord: React.FC = () => {
     };
 
     try {
-      // Web 单条 MVP：请求携带 evaluationAsync=true，后端后台更新 record.result。
-      const created = await api.createSampleRecords({
-        ...(payload as any),
-        evaluationAsync: true
-      } as any);
+      // Send FormData (multipart with image + metadata)
+      const created = await api.createSampleRecords(fd);
       const jobUuid = created.uuid;
       sessionStorage.setItem(
         sessionKey,
         JSON.stringify({ jobUuid, instituteName }),
       );
 
-      // 让底部进度条回归：Footer 的进度依赖 Redux 的 testQueue。
-      dispatch(updateTestQueue([payload as any]));
+      // 让底部进度条回归
+      dispatch(updateTestQueue([metadata as any]));
       dispatch(setTestQueueLength(1));
       resetAllStates();
 
@@ -370,17 +380,11 @@ const NewRecord: React.FC = () => {
       ),
     },
     {
-      key: t("newRecord_geneInfo"),
+      key: t("newRecord_geneInfo") ?? "病理图片",
       content: (
-        <GeneInfoForm
-          form={geneInfoFormRef}
-          formItemLayout={formItemLayout}
-          items={sampleRecordFormItems}
-          username={username}
-          onReset={handleFormReset}
-          onPrevious={handlePrevious}
-          onNext={handleNext}
-          t={t}
+        <PathologyImageUpload
+          onFileSelected={setImageFile}
+          selectedFile={imageFile}
         />
       ),
     },

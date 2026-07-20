@@ -25,8 +25,9 @@ export const createUserRepositoryPort = (repository: PersistenceRepository): Use
 
 export const createRecordRepositoryPort = (repository: PersistenceRepository): RecordRepositoryPort => ({
   list: (params) => repository.listRecords(params),
-  create: (payload, result) => repository.createRecord(payload, result),
+  create: (payload, maskResult) => repository.createRecord(payload, maskResult ?? null),
   update: (payload) => repository.updateRecord(payload),
+  updateMaskResult: (uuid, maskResult) => repository.updateMaskResult(uuid, maskResult),
   deleteByUuids: (uuids) => repository.deleteRecords(uuids)
 });
 

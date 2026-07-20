@@ -1,23 +1,24 @@
-import type { RecordRepositoryPort } from "../domain";
+import type { RecordRepositoryPort, MaskResult } from "../domain";
 import { ensure, type QueryResult, type RecordDraft, type RecordUpdate, type SampleRecord } from "../domain";
 
-export type EvaluateRecordFn = (
-  PKHD1L1: string,
-  RPS4Y1: string,
-  CRABP1: string,
-  GAPDH: string,
+/** Evaluate a pathology image → return mask result */
+export type EvaluatePathologyFn = (
+  imagePath: string,
+  outputDir: string,
   record: RecordDraft
-) => string | Promise<string>;
+) => MaskResult | Promise<MaskResult>;
 
 export const createRecord = async (
   payload: RecordDraft,
   repository: Pick<RecordRepositoryPort, "create">,
-  evaluate: EvaluateRecordFn
+  evaluate: EvaluatePathologyFn,
+  outputDir: string
 ): Promise<SampleRecord> => {
   ensure(Boolean(payload.sampleId), "sampleId is required");
   ensure(Boolean(payload.instituteName), "instituteName is required");
-  const result = await evaluate(payload.PKHD1L1, payload.RPS4Y1, payload.CRABP1, payload.GAPDH, payload);
-  return repository.create(payload, result);
+  ensure(Boolean(payload.imagePath), "imagePath is required");
+  const maskResult = await evaluate(payload.imagePath, outputDir, payload);
+  return repository.create(payload, maskResult);
 };
 
 export const listRecords = async (

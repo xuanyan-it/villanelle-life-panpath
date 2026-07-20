@@ -26,13 +26,12 @@ import type {
   BaseUserSummary
 } from "@thyromet/shared/contracts/base";
 import type {
-  EvaluationResultEnum as DomainEvaluationResult,
+  EvaluationStatus as DomainEvaluationStatus,
   Gender as DomainGenderValue,
   SampleType as DomainSampleTypeValue,
   UserRole as SharedUserRole
 } from "@thyromet/shared/domain";
 import {
-  EvaluationResultEnum as DomainEvaluationResultEnum,
   Gender as DomainGender,
   SampleType as DomainSampleType
 } from "@thyromet/shared/domain";
@@ -137,8 +136,6 @@ export type EvaluationJobStatusResponsePayload = BaseEvaluationJobStatusResponse
 export type BatchEnqueueEvaluationJobResponsePayload = BatchEnqueueEvaluationJobResponse;
 export type ActiveEvaluationJobsResponsePayload = ActiveEvaluationJobsResponse;
 /* Evaluation */
-export const EvaluationResultEnum = DomainEvaluationResultEnum;
-export type EvaluationResultEnum = DomainEvaluationResult;
 export enum LocaleEnum {
   English = "en-US",
   Chinese = "zh-CN",

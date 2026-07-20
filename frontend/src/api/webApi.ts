@@ -215,12 +215,14 @@ export const webApi: ApiType = {
     }
   },
   createSampleRecords: async (
-    recordList: SampleRecordRequestPayload
+    formData: FormData
   ): Promise<SampleRecordResponsePayload> => {
     try {
       const response = await apiClient.post<
         BaseResponse<SampleRecordResponsePayload>
-      >(endPoints.createSampleRecords, recordList);
+      >(endPoints.createSampleRecords, formData, {
+        headers: { "Content-Type": "multipart/form-data" }
+      });
       return response.data.payload[0];
     } catch (error) {
       throw error;

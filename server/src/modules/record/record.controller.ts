@@ -1,5 +1,7 @@
 import { z } from "zod";
 import { randomUUID } from "node:crypto";
+import path from "node:path";
+import fs from "node:fs";
 import {
   Body,
   ConflictException,
@@ -13,8 +15,13 @@ import {
   Post,
   Patch,
   Query,
-  ServiceUnavailableException
+  Res,
+  ServiceUnavailableException,
+  UploadedFile,
+  UseInterceptors
 } from "@nestjs/common";
+import { FileInterceptor } from "@nestjs/platform-express";
+import type { Response } from "express";
 import { SharedClientErrorMessage } from "@thyromet/shared/contracts";
 
 import {
@@ -22,11 +29,10 @@ import {
   type ServerRecordDeleteRequest,
   type ServerRecordListRequest,
   type ServerRecordUpdateRequest,
-  ServerRecordCreateRequestSchema,
   ServerRecordDeleteRequestSchema,
-  ServerRecordListRequestSchema
-  ,ServerRecordUpdateRequestSchema
-  ,ServerEvaluationJobCancelRequestSchema,
+  ServerRecordListRequestSchema,
+  ServerRecordUpdateRequestSchema,
+  ServerEvaluationJobCancelRequestSchema,
   ServerEvaluationJobStatusRequestSchema,
   ServerBatchEnqueueEvaluationJobRequestSchema,
   type ServerBatchEnqueueEvaluationJobRequest
@@ -43,12 +49,13 @@ import {
 
 import { ok } from "../../common/envelope/response";
 import { ZodValidationPipe } from "../../common/http/pipes/zod-validation.pipe";
+import type { RecordDraft } from "@thyromet/shared/domain";
 
 import { RecordService } from "./record.service";
 
 const asString = (value: unknown): string => (typeof value === "string" ? value : "");
 const toRecordResponse = <T extends { id?: number; checkerName?: string }>(record: T): ServerRecord | null => {
-  const { id: _id, checkerName: _checkerName, ...rest } = record;
+  const { id: _id, checkerName: _checkerName, ...rest } = record as any;
   const parsed = ServerRecordSchema.safeParse(rest);
   return parsed.success ? parsed.data : null;
 };
@@ -96,70 +103,81 @@ export class RecordController {
 
   @Post("/create")
   @HttpCode(200)
+  @UseInterceptors(FileInterceptor("image", { limits: { fileSize: 50 * 1024 * 1024 } }))
   async recordCreate(
     @Req() req: any,
-    @Body(new ZodValidationPipe(ServerRecordCreateRequestSchema)) input: RecordCreateBody
+    @UploadedFile() file: any,
+    @Body() body: any
   ) {
+    if (!file) {
+      throw new ConflictException("image file is required");
+    }
+
+    // Parse JSON metadata from form field
+    let metadata: RecordCreateBody;
+    try {
+      metadata = typeof body.metadata === "string" ? JSON.parse(body.metadata) : body;
+    } catch {
+      throw new ConflictException("invalid metadata JSON");
+    }
+
+    // Save uploaded image to storage
+    const instituteName = metadata.instituteName;
+    const recordUuid = randomUUID();
+    const uploadsRoot = path.resolve(process.cwd(), "uploads");
+    const recordDir = path.join(uploadsRoot, instituteName, recordUuid);
+    fs.mkdirSync(recordDir, { recursive: true });
+
+    const imageExt = path.extname(file.originalname) || ".png";
+    const imageFilename = `${recordUuid}${imageExt}`;
+    const imagePath = path.join(recordDir, imageFilename);
+    fs.writeFileSync(imagePath, file.buffer);
+
+    const recordDraft: RecordDraft = {
+      hospitalName: metadata.hospitalName,
+      doctorName: asString(metadata.doctorName),
+      patientName: asString(metadata.patientName),
+      patientAge: asString(metadata.patientAge),
+      patientGender: asString(metadata.patientGender),
+      sampleId: metadata.sampleId,
+      sampleType: metadata.sampleType,
+      samplingDate: metadata.samplingDate,
+      receptionDate: metadata.receptionDate,
+      testDate: metadata.testDate,
+      testerName: metadata.testerName,
+      otherInfo: asString(metadata.otherInfo),
+      instituteName,
+      imagePath,
+      imageFilename: file.originalname,
+      imageMimeType: file.mimetype
+    };
+
     let record;
     try {
-      const recordDraft = {
-        hospitalName: input.hospitalName,
-        doctorName: asString(input.doctorName),
-        patientName: asString(input.patientName),
-        patientAge: asString(input.patientAge),
-        patientGender: asString(input.patientGender),
-        sampleId: input.sampleId,
-        sampleType: input.sampleType,
-        samplingDate: input.samplingDate,
-        receptionDate: input.receptionDate,
-        testDate: input.testDate,
-        RPS4Y1: input.RPS4Y1,
-        PKHD1L1: input.PKHD1L1,
-        CRABP1: input.CRABP1,
-        GAPDH: input.GAPDH,
-        testerName: input.testerName,
-        otherInfo: asString(input.otherInfo),
-        instituteName: input.instituteName
-      };
-
-      if (input.evaluationAsync) {
-        // Async mode: enqueue job first; persist record only after evaluation succeeds.
-        const jobUuid = input.evaluationJobUuid ?? randomUUID();
+      if (metadata.evaluationAsync) {
+        const jobUuid = metadata.evaluationJobUuid ?? randomUUID();
         const createdByUsername: string = req?.authUser?.username;
         if (!createdByUsername) {
           throw new ConflictException("missing auth user");
         }
+        const outputDir = path.join(recordDir, "output");
         await this.recordService.createAndRunSingleEvaluationJob({
           jobUuid,
-          instituteName: input.instituteName,
+          instituteName,
           createdByUsername,
-          recordDraft
+          recordDraft,
+          outputDir
         });
-
-        // Return an accepted placeholder payload for client compatibility.
         record = {
           id: undefined,
           uuid: jobUuid,
           checkerName: "",
-          hospitalName: recordDraft.hospitalName,
-          doctorName: recordDraft.doctorName,
-          patientName: recordDraft.patientName,
-          patientAge: recordDraft.patientAge,
-          patientGender: recordDraft.patientGender,
-          sampleId: recordDraft.sampleId,
-          sampleType: recordDraft.sampleType,
-          samplingDate: recordDraft.samplingDate,
-          receptionDate: recordDraft.receptionDate,
-          testDate: recordDraft.testDate,
-          RPS4Y1: recordDraft.RPS4Y1,
-          PKHD1L1: recordDraft.PKHD1L1,
-          CRABP1: recordDraft.CRABP1,
-          GAPDH: recordDraft.GAPDH,
-          testerName: recordDraft.testerName,
+          ...recordDraft,
+          maskPath: null,
+          overlayPath: null,
+          maskMetadata: null,
+          evaluationStatus: "pending" as const,
           reviewerName: "",
-          otherInfo: recordDraft.otherInfo,
-          result: "",
-          instituteName: recordDraft.instituteName,
           isDeleted: 0
         };
       } else {
@@ -176,6 +194,71 @@ export class RecordController {
       throw new InternalServerErrorException(SharedClientErrorMessage.invalidRecordShape);
     }
     return ok(response, "", ServerRecordSchema);
+  }
+
+  /** Serve original pathology image */
+  @Get("/:uuid/image")
+  async getRecordImage(@Param("uuid") uuid: string, @Res() res: Response) {
+    // Simplified: find record by uuid and stream its image
+    // For MVP, we assume the image path is known; in production, look up from DB
+    const uploadsRoot = path.resolve(process.cwd(), "uploads");
+    // Search recursively for the image file
+    const searchDir = (dir: string): string | null => {
+      if (!fs.existsSync(dir)) return null;
+      const entries = fs.readdirSync(dir, { withFileTypes: true });
+      for (const entry of entries) {
+        const fullPath = path.join(dir, entry.name);
+        if (entry.isDirectory()) {
+          const found = searchDir(fullPath);
+          if (found) return found;
+        } else if (entry.name.startsWith(uuid) && /\.(png|jpg|jpeg|tiff?|bmp|webp)$/i.test(entry.name)) {
+          return fullPath;
+        }
+      }
+      return null;
+    };
+    const imagePath = searchDir(uploadsRoot);
+    if (!imagePath || !fs.existsSync(imagePath)) {
+      return res.status(404).json({ ok: false, error: "image not found" });
+    }
+    const ext = path.extname(imagePath).toLowerCase();
+    const mimeMap: Record<string, string> = {
+      ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg",
+      ".tiff": "image/tiff", ".tif": "image/tiff", ".bmp": "image/bmp", ".webp": "image/webp"
+    };
+    res.setHeader("Content-Type", mimeMap[ext] ?? "application/octet-stream");
+    fs.createReadStream(imagePath).pipe(res);
+  }
+
+  /** Serve mask image */
+  @Get("/:uuid/mask")
+  async getRecordMask(@Param("uuid") uuid: string, @Res() res: Response) {
+    const uploadsRoot = path.resolve(process.cwd(), "uploads");
+    const searchDir = (dir: string): string | null => {
+      if (!fs.existsSync(dir)) return null;
+      const entries = fs.readdirSync(dir, { withFileTypes: true });
+      for (const entry of entries) {
+        const fullPath = path.join(dir, entry.name);
+        if (entry.isDirectory() && entry.name === "output") {
+          const maskPath = path.join(fullPath, "mask.png");
+          if (fs.existsSync(maskPath)) return maskPath;
+          // Also check overlay
+          const overlayPath = path.join(fullPath, "overlay.png");
+          if (fs.existsSync(overlayPath)) return overlayPath;
+        }
+        if (entry.isDirectory()) {
+          const found = searchDir(fullPath);
+          if (found) return found;
+        }
+      }
+      return null;
+    };
+    const maskPath = searchDir(uploadsRoot);
+    if (!maskPath || !fs.existsSync(maskPath)) {
+      return res.status(404).json({ ok: false, error: "mask not found" });
+    }
+    res.setHeader("Content-Type", "image/png");
+    fs.createReadStream(maskPath).pipe(res);
   }
 
   /**
@@ -216,13 +299,12 @@ export class RecordController {
       samplingDate: r.samplingDate,
       receptionDate: r.receptionDate,
       testDate: r.testDate,
-      RPS4Y1: r.RPS4Y1,
-      PKHD1L1: r.PKHD1L1,
-      CRABP1: r.CRABP1,
-      GAPDH: r.GAPDH,
       testerName: r.testerName,
       otherInfo: asString(r.otherInfo),
-      instituteName
+      instituteName,
+      imagePath: "",
+      imageFilename: "",
+      imageMimeType: "",
     }));
 
     const jobUuid = await this.recordService.createAndRunBatchEvaluationJob({
@@ -383,14 +465,17 @@ export class RecordController {
       samplingDate: body.samplingDate,
       receptionDate: body.receptionDate,
       testDate: body.testDate,
-      RPS4Y1: body.RPS4Y1,
-      PKHD1L1: body.PKHD1L1,
-      CRABP1: body.CRABP1,
-      GAPDH: body.GAPDH,
       testerName: body.testerName,
       reviewerName: body.reviewerName,
       otherInfo: asString(body.otherInfo),
-      result: body.result,
+      // Pathology fields: image info is immutable after creation
+      imagePath: "",
+      imageFilename: "",
+      imageMimeType: "",
+      maskPath: null,
+      overlayPath: null,
+      maskMetadata: null,
+      evaluationStatus: "pending" as const,
       instituteName: body.instituteName,
       isDeleted: body.isDeleted
     });

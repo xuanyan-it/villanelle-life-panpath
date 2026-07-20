@@ -16,14 +16,33 @@ export const SampleType = {
   Regular: "r"
 } as const satisfies Record<string, SampleType>;
 
-export const EvaluationResultEnumSchema = z.enum(["0", "1", "2", ""]);
-export type EvaluationResultEnum = z.infer<typeof EvaluationResultEnumSchema>;
-export const EvaluationResultEnum = {
-  Non_Metastasis: "0",
-  Central: "1",
-  Cervical: "2",
-  Empty: ""
-} as const satisfies Record<string, EvaluationResultEnum>;
+// === 泛病理：图片与分割结果类型 ===
+
+export const PathologyImageSchema = z.object({
+  originalPath: z.string(),
+  originalFilename: z.string(),
+  mimeType: z.string(),
+  fileSize: z.number().int().optional(),
+});
+export type PathologyImage = z.infer<typeof PathologyImageSchema>;
+
+export const MaskResultSchema = z.object({
+  maskPath: z.string(),
+  maskFormat: z.string().default("png"),
+  overlayPath: z.string().optional(),
+  metadata: z.record(z.string(), z.unknown()).optional(),
+});
+export type MaskResult = z.infer<typeof MaskResultSchema>;
+
+export const EvaluationStatusSchema = z.enum([
+  "pending",
+  "evaluating",
+  "succeeded",
+  "failed"
+]);
+export type EvaluationStatus = z.infer<typeof EvaluationStatusSchema>;
+
+// === 泛病理 Record 类型 ===
 
 export const RecordDraftSchema = z.object({
   hospitalName: z.string(),
@@ -36,13 +55,13 @@ export const RecordDraftSchema = z.object({
   samplingDate: z.string(),
   receptionDate: z.string(),
   testDate: z.string(),
-  RPS4Y1: z.string(),
-  PKHD1L1: z.string(),
-  CRABP1: z.string(),
-  GAPDH: z.string(),
   testerName: z.string(),
   otherInfo: z.string(),
-  instituteName: z.string()
+  instituteName: z.string(),
+  // 病理图片（泛病理）
+  imagePath: z.string(),
+  imageFilename: z.string(),
+  imageMimeType: z.string(),
 });
 export type RecordDraft = z.infer<typeof RecordDraftSchema>;
 
@@ -51,7 +70,11 @@ export const SampleRecordSchema = RecordDraftSchema.extend({
   uuid: z.string(),
   checkerName: z.string(),
   reviewerName: z.string(),
-  result: z.string(),
+  // Mask 分割结果（推理完成后填充）
+  maskPath: z.string().nullable(),
+  overlayPath: z.string().nullable(),
+  maskMetadata: z.record(z.string(), z.unknown()).nullable(),
+  evaluationStatus: EvaluationStatusSchema,
   isDeleted: z.number().int()
 });
 export type SampleRecord = z.infer<typeof SampleRecordSchema>;
@@ -65,7 +88,8 @@ export interface RecordRepositoryPort {
     deletedOnly?: boolean;
     searchKeyword?: string;
   }): Promise<QueryResult<SampleRecord>>;
-  create(payload: RecordDraft, result: string): Promise<SampleRecord>;
+  create(payload: RecordDraft, maskResult?: MaskResult | null): Promise<SampleRecord>;
   update(payload: RecordUpdate): Promise<boolean>;
+  updateMaskResult(uuid: string, maskResult: MaskResult): Promise<boolean>;
   deleteByUuids(uuids: string[]): Promise<boolean>;
 }

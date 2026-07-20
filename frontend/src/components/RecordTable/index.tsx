@@ -64,12 +64,7 @@ import {
 import { isFieldValueNullString } from "../../utils/nullCheck";
 import { buildCsvContent, objectArr2csv } from "../../utils/recordParser";
 import DraggableModal from "../DraggableModal";
-import {
-  filterVisibleRecords,
-  formatCt,
-  isNonMetastasisResult,
-  isEvaluationResultAvailable,
-} from "./recordTable.logic";
+import { filterVisibleRecords } from "./recordTable.logic";
 import styles from "./record-table.module.css";
 // import { ellipsisText } from "../../utils/ellipsisText";
 // import { openReportPreviewer } from "../../store/reportPreviewer";
@@ -262,52 +257,37 @@ const RecordTable = () => {
     const geneInfoItems: DescriptionsProps["items"] = [
       {
         key: "13",
-        label: t("recordTable_geneInfo_RPS4Y1"),
-        children: formatCt(record.RPS4Y1),
+        label: t("recordTable_image_filename") ?? "图片文件",
+        children: record.imageFilename || t("recordTable_notAvailable"),
       },
       {
         key: "14",
-        label: t("recordTable_geneInfo_PKHD1L1"),
-        children: formatCt(record.PKHD1L1),
-      },
-      {
-        key: "15",
-        label: t("recordTable_geneInfo_CRABP1"),
-        children: formatCt(record.CRABP1),
-      },
-      {
-        key: "16",
-        label: t("recordTable_geneInfo_GAPDH"),
-        children: formatCt(record.GAPDH),
+        label: t("recordTable_image_type") ?? "图片类型",
+        children: record.imageMimeType || t("recordTable_notAvailable"),
       },
       {
         key: "18",
-        label: t("recordTable_geneInfo_evaluationResult"),
-        children: isEvaluationResultAvailable(record.result) ? isNonMetastasisResult(record.result) ? (
-          record.isDeleted ? (
-            <Tag color="default">
-              <span style={{ textDecoration: "line-through", color: "#666" }}>
-                {t("recordTable_geneInfo_evaluationResult_non_metastasis")}
-              </span>
+        label: t("recordTable_evaluationStatus") ?? "分割状态",
+        children: (() => {
+          const status = (record as any).evaluationStatus ?? "pending";
+          const statusColors: Record<string, string> = {
+            pending: "default",
+            evaluating: "processing",
+            succeeded: "success",
+            failed: "error",
+          };
+          return (
+            <Tag color={statusColors[status] ?? "default"}>
+              {status === "succeeded"
+                ? (t("recordTable_status_succeeded") ?? "已完成")
+                : status === "evaluating"
+                  ? (t("recordTable_status_evaluating") ?? "推理中")
+                  : status === "failed"
+                    ? (t("recordTable_status_failed") ?? "失败")
+                    : (t("recordTable_status_pending") ?? "待处理")}
             </Tag>
-          ) : (
-            <Tag color="success">
-              {t("recordTable_geneInfo_evaluationResult_non_metastasis")}
-            </Tag>
-          )
-        ) : record.isDeleted ? (
-          <Tag color="default">
-            <span style={{ textDecoration: "line-through", color: "#666" }}>
-              {t("recordTable_geneInfo_evaluationResult_metastasis")}
-            </span>
-          </Tag>
-        ) : (
-          <Tag color="volcano">
-            {t("recordTable_geneInfo_evaluationResult_metastasis")}
-          </Tag>
-        ) : (
-          <Tag color="default">{t("recordTable_notAvailable")}</Tag>
-        ),
+          );
+        })(),
       },
     ];
     const reviewItems: DescriptionsProps["items"] = [
@@ -590,85 +570,42 @@ const RecordTable = () => {
       ),
     },
     {
-      title: t("recordTable_geneInfo_RPS4Y1"),
-      dataIndex: "RPS4Y1",
-      key: "RPS4Y1",
-      render: (text, record, index) => (
-        <Typography.Text>{formatCt(record.RPS4Y1)}</Typography.Text>
+      title: t("recordTable_image_filename") ?? "图片文件",
+      dataIndex: "imageFilename",
+      key: "imageFilename",
+      render: (text: string, record: any) => (
+        <Typography.Text ellipsis style={{ maxWidth: 120 }}>
+          {record.imageFilename || "-"}
+        </Typography.Text>
       ),
       align: "center",
-      width: 80,
+      width: 120,
     },
     {
-      title: t("recordTable_geneInfo_PKHD1L1"),
-      dataIndex: "PKHD1L1",
-      key: "PKHD1L1",
-      render: (text, record, index) => (
-        <Typography.Text>{formatCt(record.PKHD1L1)}</Typography.Text>
-      ),
-      align: "center",
-      width: 80,
-    },
-    {
-      title: t("recordTable_geneInfo_CRABP1"),
-      dataIndex: "CRABP1",
-      key: "CRABP1",
-      render: (text, record, index) => (
-        <Typography.Text>{formatCt(record.CRABP1)}</Typography.Text>
-      ),
-      align: "center",
-      width: 80,
-    },
-    {
-      title: t("recordTable_geneInfo_GAPDH"),
-      dataIndex: "GAPDH",
-      key: "GAPDH",
-      render: (text, record, index) => (
-        <Typography.Text>{formatCt(record.GAPDH)}</Typography.Text>
-      ),
-      align: "center",
-      width: 80,
-    },
-    {
-      title: t("recordTable_geneInfo_evaluationResult"),
-      dataIndex: "result",
-      key: "result",
-      // render: (text, record, index) =>
-      //   record.result === EvaluationResultEnum.Non_Metastasis ? (
-      //     <Tag color="success">
-      //       {t("recordTable_geneInfo_evaluationResult_non_metastasis")}
-      //     </Tag>
-      //   ) : (
-      //     <Tag color="volcano">
-      //       {t("recordTable_geneInfo_evaluationResult_metastasis")}
-      //     </Tag>
-      //   ),
-      render: (text, record, index) =>
-        isNonMetastasisResult(record.result) ? (
-          record.isDeleted ? (
-            <Tag color="default">
-              <span style={{ textDecoration: "line-through", color: "#666" }}>
-                {t("recordTable_geneInfo_evaluationResult_non_metastasis")}
-              </span>
-            </Tag>
-          ) : (
-            <Tag color="success">
-              {t("recordTable_geneInfo_evaluationResult_non_metastasis")}
-            </Tag>
-          )
-        ) : record.isDeleted ? (
-          <Tag color="default">
-            <span style={{ textDecoration: "line-through", color: "#666" }}>
-              {t("recordTable_geneInfo_evaluationResult_metastasis")}
-            </span>
+      title: t("recordTable_evaluationStatus") ?? "分割状态",
+      dataIndex: "evaluationStatus",
+      key: "evaluationStatus",
+      width: 100,
+      render: (text: string, record: any) => {
+        const status = record.evaluationStatus ?? "pending";
+        const statusColors: Record<string, string> = {
+          pending: "default",
+          evaluating: "processing",
+          succeeded: "success",
+          failed: "error",
+        };
+        return (
+          <Tag color={statusColors[status] ?? "default"}>
+            {status === "succeeded"
+              ? (t("recordTable_status_succeeded") ?? "已完成")
+              : status === "evaluating"
+                ? (t("recordTable_status_evaluating") ?? "推理中")
+                : status === "failed"
+                  ? (t("recordTable_status_failed") ?? "失败")
+                  : (t("recordTable_status_pending") ?? "待处理")}
           </Tag>
-        ) : (
-          <Tag color="volcano">
-            {t("recordTable_geneInfo_evaluationResult_metastasis")}
-          </Tag>
-        ),
-      align: "center",
-      width: 80,
+        );
+      },
     },
     {
       title: t("recordTable_geneInfo_testDate"),
@@ -760,21 +697,19 @@ const RecordTable = () => {
       width: 100,
     },
   ];
-  // Threshold column (internal use)
+  // Mask result indicator (internal use)
   email.includes("villanelle.life") &&
     columns.push({
-      title: t("recordTable_geneInfo_evaluationResult_threshold"),
-      dataIndex: "result",
-      key: "resultThreshold",
-      render: (text, record, index) => (
+      title: t("recordTable_maskResult") ?? "Mask",
+      dataIndex: "maskPath",
+      key: "maskPath",
+      render: (text: string, record: any) => (
         <Typography.Text>
-          {Number.isFinite(parseFloat(record.result))
-            ? parseFloat(record.result).toFixed(2)
-            : record.result}
+          {record.maskPath ? "✓" : "-"}
         </Typography.Text>
       ),
       align: "center",
-      width: 80,
+      width: 60,
     });
   /* row operation */
   const selectedRowKeys = useSelector((state: RootState) =>

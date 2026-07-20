@@ -1,4 +1,4 @@
-import { computeDetForWorker, mapGenderForWorker, mapSampleTypeForWorker } from "@thyromet/shared/application";
+import path from "node:path";
 import { SharedClientErrorMessage } from "@thyromet/shared/contracts";
 import {
   ElectronActiveEvaluationJobsRequestSchema,
@@ -98,25 +98,18 @@ export const registerRecordHandlers = (context: IpcContext) => {
       if (parsedRecord.evaluationAsync) {
         return evaluationJobRuntime.startSingleAsync(parsedRecord);
       }
-      const { RPS4Y1, PKHD1L1, CRABP1, GAPDH, patientGender, sampleType } =
-        parsedRecord;
-      const DETs = computeDetForWorker(PKHD1L1, RPS4Y1, CRABP1, GAPDH);
-      const genderValue = mapGenderForWorker(patientGender);
+      const { imagePath } = parsedRecord as any;
+      const outputDir = path.join(path.dirname(imagePath ?? ""), "output");
 
-      let result = "";
+      let maskResult: any = null;
       try {
         await workerManager.start(workerCommand, workerArgs);
-        const workerSampleType = mapSampleTypeForWorker(sampleType, parsedRecord.sampleId);
-        const probability = await workerManager.request({
-          DET_PKHD1L1: DETs.DET_PKHD1L1,
-          DET_RPS4Y1: DETs.DET_RPS4Y1,
-          DET_CRABP1: DETs.DET_CRABP1,
-          Gender: genderValue,
-          sampleType: workerSampleType,
+        maskResult = await workerManager.request({
+          imagePath: imagePath ?? "",
+          outputDir,
         });
-        result = Number.isFinite(probability) ? `${probability}` : "";
         emitShellOutput(
-          `[evaluation] source=worker sampleType=${workerSampleType} result=${result}`,
+          `[evaluation] source=worker imagePath=${imagePath} maskPath=${maskResult?.maskPath ?? "none"}`,
         );
       } catch (error) {
         const reason = error instanceof Error ? error.message : String(error);
@@ -127,8 +120,11 @@ export const registerRecordHandlers = (context: IpcContext) => {
       }
 
       const recordWithResult: Omit<SampleRecord, "uuid"> = {
-        ...parsedRecord,
-        result,
+        ...parsedRecord as any,
+        maskPath: maskResult?.maskPath ?? null,
+        overlayPath: maskResult?.overlayPath ?? null,
+        maskMetadata: maskResult?.metadata ?? null,
+        evaluationStatus: maskResult ? "succeeded" : "pending",
         isDeleted: 0,
         reviewerName: "",
       };
@@ -181,7 +177,7 @@ export const registerRecordHandlers = (context: IpcContext) => {
       schema: ElectronUpdateSampleRecordsRequestSchema,
       requireAuth: true
     },
-    async (record: SampleRecord) => updateSampleRecords(record)
+    async (record: any) => updateSampleRecords(record)
   );
 
   registerEnvelope(

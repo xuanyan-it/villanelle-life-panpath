@@ -44,23 +44,6 @@ export const buildSampleRecordFormItems = (
     name: "receptionDate",
     label: t("newRecord_sampleSource_receptionDate"),
   },
-  /* gene */
-  RPS4Y1: {
-    name: "RPS4Y1",
-    label: t("newRecord_geneInfo_RPS4Y1"),
-  },
-  PKHD1L1: {
-    name: "PKHD1L1",
-    label: t("newRecord_geneInfo_PKHD1L1"),
-  },
-  CRABP1: {
-    name: "CRABP1",
-    label: t("newRecord_geneInfo_CRABP1"),
-  },
-  GAPDH: {
-    name: "GAPDH",
-    label: t("newRecord_geneInfo_GAPDH"),
-  },
   /* review */
   testerName: {
     name: "testerName",

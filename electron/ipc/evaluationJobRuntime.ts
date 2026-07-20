@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { computeDetForWorker, mapGenderForWorker, mapSampleTypeForWorker } from "@thyromet/shared/application";
+import path from "node:path";
 import { SharedClientErrorMessage } from "@thyromet/shared/contracts";
 import type {
   ActiveEvaluationJobsResponse,
@@ -120,25 +120,19 @@ export const createEvaluationJobRuntime = (deps: EvaluationJobRuntimeDeps) => {
   };
 
   const evaluateDraft = async (
-    parsedRecord: Omit<BaseRecordCreateRequest, "evaluationAsync" | "evaluationJobUuid">
+    parsedRecord: any
   ) => {
-    const { RPS4Y1, PKHD1L1, CRABP1, GAPDH, patientGender, sampleType } = parsedRecord;
-    const DETs = computeDetForWorker(PKHD1L1, RPS4Y1, CRABP1, GAPDH);
-    const genderValue = mapGenderForWorker(patientGender);
+    const { imagePath, instituteName } = parsedRecord;
+    const outputDir = path.join(path.dirname(imagePath), "output");
     await deps.workerManager.start(deps.workerCommand, deps.workerArgs);
-    const workerSampleType = mapSampleTypeForWorker(sampleType, parsedRecord.sampleId);
-    const probability = await deps.workerManager.request({
-      DET_PKHD1L1: DETs.DET_PKHD1L1,
-      DET_RPS4Y1: DETs.DET_RPS4Y1,
-      DET_CRABP1: DETs.DET_CRABP1,
-      Gender: genderValue,
-      sampleType: workerSampleType
+    const maskResult = await deps.workerManager.request({
+      imagePath,
+      outputDir
     });
-    const result = Number.isFinite(probability) ? `${probability}` : "";
     deps.emitShellOutput(
-      `[evaluation] source=worker sampleType=${workerSampleType} result=${result}`
+      `[evaluation] source=worker imagePath=${imagePath} maskPath=${maskResult?.maskPath ?? "none"}`
     );
-    return result;
+    return maskResult;
   };
 
   const cancelAndMarkRemaining = async (jobUuid: string) => {

@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { GenderSchema, SampleTypeSchema } from "../../domain";
+import { GenderSchema, SampleTypeSchema, EvaluationStatusSchema } from "../../domain";
 import { NonEmptyStringSchema } from "../primitives.schemas";
 
 export const BaseRecordListRequestSchema = z.object({
@@ -22,24 +22,30 @@ export const BaseRecordCreateRequestSchema = z.object({
   samplingDate: NonEmptyStringSchema,
   receptionDate: NonEmptyStringSchema,
   testDate: NonEmptyStringSchema,
-  RPS4Y1: NonEmptyStringSchema,
-  PKHD1L1: NonEmptyStringSchema,
-  CRABP1: NonEmptyStringSchema,
-  GAPDH: NonEmptyStringSchema,
   testerName: NonEmptyStringSchema,
   otherInfo: z.string().optional(),
   instituteName: NonEmptyStringSchema,
-  // evaluation_job（异步评估）可选扩展字段：仅 Web 单条 MVP 使用。
+  // Async evaluation support
   evaluationAsync: z.boolean().optional(),
   evaluationJobUuid: z.string().uuid().optional()
 });
+// Note: pathology image file is sent as multipart/form-data (separate file field).
+// The JSON payload above carries metadata only.
 
 export const BaseRecordResponseSchema = BaseRecordCreateRequestSchema.extend({
   id: z.number().int().optional(),
   uuid: z.string(),
   checkerName: z.string().optional(),
   reviewerName: z.string(),
-  result: z.string(),
+  // Pathology image fields (泛病理)
+  imagePath: z.string(),
+  imageFilename: z.string(),
+  imageMimeType: z.string(),
+  // Mask result (nullable until inference completes)
+  maskPath: z.string().nullable(),
+  overlayPath: z.string().nullable(),
+  maskMetadata: z.record(z.string(), z.unknown()).nullable(),
+  evaluationStatus: z.enum(EvaluationStatusSchema.options),
   isDeleted: z.number().int()
 });
 
@@ -50,7 +56,6 @@ export const BaseRecordDeleteRequestSchema = z.array(BaseRecordDeleteByUuidSchem
 
 export const BaseRecordUpdateRequestSchema = BaseRecordCreateRequestSchema.extend({
   uuid: NonEmptyStringSchema,
-  result: z.string(),
   reviewerName: NonEmptyStringSchema,
   isDeleted: z.number().int().optional()
 });

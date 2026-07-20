@@ -6,9 +6,9 @@ import readline from "node:readline";
 import { Inject, Injectable, OnModuleDestroy } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 
-import { computeDetForWorker, mapGenderForWorker, mapSampleTypeForWorker } from "@thyromet/shared/application";
+import type { PathologyPredictResponse } from "@thyromet/shared/application";
 import { SharedClientErrorMessage } from "@thyromet/shared/contracts";
-import type { RecordDraft } from "@thyromet/shared/domain";
+import type { MaskResult, RecordDraft } from "@thyromet/shared/domain";
 import { createSanitizedLogger } from "../../common/logging/sanitized-logger";
 
 import { loadServerModelConfig, resolveServerModelDir } from "../model/model-config";
@@ -17,12 +17,12 @@ const resolveDefaultPythonCmd = (modelRoot: string): string => {
   const venvCandidates =
     process.platform === "win32"
       ? [
-          path.resolve(modelRoot, "venv-LMN-1.0", "Scripts", "python.exe"),
-          path.resolve(modelRoot, "venv.portable.thyromet", "python.exe")
+          path.resolve(modelRoot, "venv-PATH-1.0", "Scripts", "python.exe"),
+          path.resolve(modelRoot, "venv.portable.pathology", "python.exe")
         ]
       : [
-          path.resolve(modelRoot, "venv-LMN-1.0", "bin", "python"),
-          path.resolve(modelRoot, "venv.portable.thyromet", "bin", "python")
+          path.resolve(modelRoot, "venv-PATH-1.0", "bin", "python"),
+          path.resolve(modelRoot, "venv.portable.pathology", "bin", "python")
         ];
   const resolved = venvCandidates.find((candidate) => fs.existsSync(candidate));
   return resolved ?? "python";
@@ -35,15 +35,12 @@ type WorkerReadyMessage = {
 };
 
 type WorkerPredictPayload = {
-  DET_PKHD1L1: string;
-  DET_RPS4Y1: string;
-  DET_CRABP1: string;
-  Gender: string;
-  sampleType: string;
+  imagePath: string;
+  outputDir: string;
 };
 
 type PendingRequest = {
-  resolve: (value: number) => void;
+  resolve: (value: MaskResult) => void;
   reject: (reason: Error) => void;
 };
 
@@ -178,10 +175,17 @@ class PythonWorkerClient {
             const pending = this.workerPending.get(id);
             if (!pending) return;
             this.workerPending.delete(id);
-            if (message?.ok) {
-              pending.resolve(Number(message.result));
+
+            const response = message as PathologyPredictResponse;
+            if (response?.ok && response.maskPath) {
+              pending.resolve({
+                maskPath: response.maskPath,
+                maskFormat: "png",
+                overlayPath: response.overlayPath,
+                metadata: response.metadata
+              });
             } else {
-              pending.reject(new Error(message?.error ?? "worker response error"));
+              pending.reject(new Error(response?.error ?? "worker response error"));
             }
           } catch (error) {
             this.logger.warn(`[worker] failed to parse response: ${String(error)}`);
@@ -225,15 +229,20 @@ class PythonWorkerClient {
     });
   }
 
-  async request(payload: WorkerPredictPayload): Promise<number> {
+  async request(payload: WorkerPredictPayload): Promise<MaskResult> {
     await this.ensureReady();
     const proc = this.workerProcess;
     if (!proc || !proc.stdin) {
       throw new Error("worker not running");
     }
     const id = String(++this.workerRequestSeq);
-    const message = JSON.stringify({ id, cmd: "predict", ...payload });
-    return await new Promise<number>((resolve, reject) => {
+    const message = JSON.stringify({
+      id,
+      cmd: "predict",
+      imagePath: payload.imagePath,
+      outputDir: payload.outputDir
+    });
+    return await new Promise<MaskResult>((resolve, reject) => {
       this.workerPending.set(id, { resolve, reject });
       proc.stdin.write(`${message}\n`);
     });
@@ -253,12 +262,10 @@ class PythonWorkerClient {
 
 export interface RecordEvaluator {
   evaluate(
-    PKHD1L1: string,
-    RPS4Y1: string,
-    CRABP1: string,
-    GAPDH: string,
+    imagePath: string,
+    outputDir: string,
     record: RecordDraft
-  ): Promise<string>;
+  ): Promise<MaskResult>;
 }
 
 @Injectable()
@@ -269,12 +276,10 @@ export class PythonRecordEvaluator implements RecordEvaluator, OnModuleDestroy {
   constructor(@Inject(ConfigService) private readonly configService: ConfigService) {}
 
   async evaluate(
-    PKHD1L1: string,
-    RPS4Y1: string,
-    CRABP1: string,
-    GAPDH: string,
+    imagePath: string,
+    outputDir: string,
     record: RecordDraft
-  ): Promise<string> {
+  ): Promise<MaskResult> {
     const modelRoot = resolveServerModelDir(this.configService.get<string>("MODEL_ROOT"));
     let modelVersion = "unknown";
     try {
@@ -292,25 +297,22 @@ export class PythonRecordEvaluator implements RecordEvaluator, OnModuleDestroy {
         ? ["-u", scriptPath]
         : [scriptPath];
 
+    // Ensure output directory exists
+    if (!fs.existsSync(outputDir)) {
+      fs.mkdirSync(outputDir, { recursive: true });
+    }
+
     try {
       await this.workerClient.start(pythonCmd, args);
-      const det = computeDetForWorker(PKHD1L1, RPS4Y1, CRABP1, GAPDH);
-      const probability = await this.workerClient.request({
-        DET_PKHD1L1: det.DET_PKHD1L1,
-        DET_RPS4Y1: det.DET_RPS4Y1,
-        DET_CRABP1: det.DET_CRABP1,
-        Gender: mapGenderForWorker(record.patientGender),
-        sampleType: mapSampleTypeForWorker(record.sampleType, record.sampleId)
+      const maskResult = await this.workerClient.request({
+        imagePath,
+        outputDir
       });
 
-      const result = Number.isFinite(probability) ? `${probability}` : "";
       this.logger.log(
-        `[evaluation] source=worker modelVersion=${modelVersion} sampleType=${record.sampleType} mappedSampleType=${mapSampleTypeForWorker(
-          record.sampleType,
-          record.sampleId
-        )} result=${result}`
+        `[evaluation] source=worker modelVersion=${modelVersion} imagePath=${imagePath} maskPath=${maskResult.maskPath}`
       );
-      return result;
+      return maskResult;
     } catch (error) {
       const reason = error instanceof Error ? error.message : String(error);
       this.logger.warn(`[evaluation] blocked: worker not ready (${reason})`);

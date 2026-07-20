@@ -12,7 +12,10 @@ export type FormFieldType = Omit<
   | "hospitalName"
   | "testDate"
   | "sampleType"
-  // Async evaluation MVP fields are not part of the NewRecord form UI.
   | "evaluationAsync"
   | "evaluationJobUuid"
+  // Pathology-specific: image fields are handled via file upload, not form data
+  | "imagePath"
+  | "imageFilename"
+  | "imageMimeType"
 > & { sampleType: SampleRecordRequestPayload["sampleType"] | "" };

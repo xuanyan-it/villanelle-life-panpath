@@ -1,10 +1,12 @@
+import path from "node:path";
+import { randomUUID } from "node:crypto";
+
 import { Inject, Injectable } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import { and, desc, eq, inArray } from "drizzle-orm";
-import { randomUUID } from "node:crypto";
 
 import { createRecord, deleteRecords, listRecords, updateRecord } from "@thyromet/shared/application";
-import type { RecordDraft, RecordRepositoryPort, RecordUpdate, SampleRecord } from "@thyromet/shared/domain";
+import type { MaskResult, RecordDraft, RecordRepositoryPort, RecordUpdate, SampleRecord } from "@thyromet/shared/domain";
 
 import { PERSISTENCE_REPOSITORY_TOKEN, RECORD_EVALUATOR_TOKEN } from "../../common/di/tokens";
 import type { PersistenceRepository } from "../persistence/persistence.repository";
@@ -37,45 +39,27 @@ export class RecordService {
     }
   }
 
+  /** Resolve output directory for mask results */
+  private resolveOutputDir(instituteName: string, recordUuid: string): string {
+    const uploadsRoot = this.configService.get<string>("UPLOADS_DIR") ?? path.resolve(process.cwd(), "uploads");
+    return path.join(uploadsRoot, instituteName, recordUuid);
+  }
+
   async createRecord(record: RecordDraft): Promise<SampleRecord> {
-    return createRecord(record, this.recordPort, (PKHD1L1, RPS4Y1, CRABP1, GAPDH, draft) =>
-      this.recordEvaluator.evaluate(PKHD1L1, RPS4Y1, CRABP1, GAPDH, draft)
+    const tempUuid = randomUUID();
+    const outputDir = this.resolveOutputDir(record.instituteName, tempUuid);
+    return createRecord(record, this.recordPort, (imagePath, outDir, draft) =>
+      this.recordEvaluator.evaluate(imagePath, outDir, draft),
+      outputDir
     );
   }
 
   async createRecordWithoutEvaluation(record: RecordDraft): Promise<SampleRecord> {
-    // Async MVP: create record now (result empty), evaluate in background.
-    return this.recordPort.create(record, "");
+    return this.recordPort.create(record, null);
   }
 
-  async updateRecordResult(recordUuid: string, draft: RecordDraft, result: string): Promise<boolean> {
-    return this.recordPort.update({
-      uuid: recordUuid,
-      hospitalName: draft.hospitalName,
-      doctorName: draft.doctorName,
-      patientName: draft.patientName,
-      patientAge: draft.patientAge,
-      patientGender: draft.patientGender,
-      sampleId: draft.sampleId,
-      sampleType: draft.sampleType,
-      samplingDate: draft.samplingDate,
-      receptionDate: draft.receptionDate,
-      testDate: draft.testDate,
-      RPS4Y1: draft.RPS4Y1,
-      PKHD1L1: draft.PKHD1L1,
-      CRABP1: draft.CRABP1,
-      GAPDH: draft.GAPDH,
-      testerName: draft.testerName,
-      reviewerName: "",
-      otherInfo: draft.otherInfo,
-      result,
-      instituteName: draft.instituteName,
-      isDeleted: 0
-    });
-  }
-
-  async createRecordWithResult(record: RecordDraft, result: string): Promise<SampleRecord> {
-    return this.recordPort.create(record, result);
+  async createRecordWithMaskResult(record: RecordDraft, maskResult: MaskResult): Promise<SampleRecord> {
+    return this.recordPort.create(record, maskResult);
   }
 
   /**
@@ -90,9 +74,10 @@ export class RecordService {
     instituteName: string;
     createdByUsername: string;
     recordDraft: RecordDraft;
+    outputDir: string;
     itemSeqNo?: number;
   }): Promise<void> {
-    const { jobUuid, instituteName, createdByUsername, recordDraft } = params;
+    const { jobUuid, instituteName, createdByUsername, recordDraft, outputDir } = params;
     const itemSeqNo = params.itemSeqNo ?? 0;
 
     if (!this.evaluationJobDb) {
@@ -170,13 +155,10 @@ export class RecordService {
           return;
         }
 
-        const det = recordDraft;
-        const probability = await this.recordEvaluator.evaluate(
-          det.PKHD1L1,
-          det.RPS4Y1,
-          det.CRABP1,
-          det.GAPDH,
-          det
+        const maskResult = await this.recordEvaluator.evaluate(
+          recordDraft.imagePath,
+          outputDir,
+          recordDraft
         );
 
         const jobAfter = await this.evaluationJobDb!.select({
@@ -199,7 +181,7 @@ export class RecordService {
           return;
         }
 
-        const created = await this.createRecordWithResult(recordDraft, probability);
+        const created = await this.createRecordWithMaskResult(recordDraft, maskResult);
 
         await this.evaluationJobDb!.update(evaluationJobsTable).set({
           status: "succeeded",
@@ -433,11 +415,9 @@ export class RecordService {
               ));
 
               console.log("evaluating", i);
-              const probability = await this.recordEvaluator.evaluate(
-                draft.PKHD1L1,
-                draft.RPS4Y1,
-                draft.CRABP1,
-                draft.GAPDH,
+              const maskResult = await this.recordEvaluator.evaluate(
+                draft.imagePath,
+                this.resolveOutputDir(draft.instituteName, randomUUID()),
                 draft
               );
               console.log("evaluated", i);
@@ -450,7 +430,7 @@ export class RecordService {
                 return;
               }
 
-              const created = await this.createRecordWithResult(draft, probability);
+              const created = await this.createRecordWithMaskResult(draft, maskResult);
 
               await this.evaluationJobDb!.update(evaluationJobItemsTable).set({
                 itemStatus: "succeeded",

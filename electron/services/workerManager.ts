@@ -13,7 +13,7 @@ type WorkerReadyMessage = {
 };
 
 type PendingRequest = {
-  resolve: (value: number) => void;
+  resolve: (value: any) => void;
   reject: (reason?: Error) => void;
 };
 
@@ -169,7 +169,12 @@ export const createWorkerManager = ({
             if (!pending) return;
             workerPending.delete(id);
             if (message?.ok) {
-              pending.resolve(Number(message.result));
+              pending.resolve({
+                maskPath: message.maskPath,
+                overlayPath: message.overlayPath,
+                metadata: message.metadata,
+                maskFormat: "png"
+              });
             } else {
               pending.reject(new Error(message?.error ?? "worker response error"));
             }
@@ -235,7 +240,7 @@ export const createWorkerManager = ({
     }
     const id = String(++workerRequestSeq);
     const message = JSON.stringify({ id, cmd: "predict", ...payload });
-    return await new Promise<number>((resolve, reject) => {
+    return await new Promise<any>((resolve, reject) => {
       workerPending.set(id, { resolve, reject });
       proc.stdin.write(message + "\n");
     });

@@ -100,10 +100,6 @@ const normalizeRow = (
     patientGender: normalizeGender(row.patientGender, sampleType) as Gender,
     samplingDate: normalizeDate(row.samplingDate, sampleType),
     receptionDate: normalizeDate(row.receptionDate, sampleType),
-    RPS4Y1: trimText(row.RPS4Y1),
-    PKHD1L1: trimText(row.PKHD1L1),
-    CRABP1: trimText(row.CRABP1),
-    GAPDH: trimText(row.GAPDH),
     doctorName: trimText(row.doctorName),
     patientName: trimText(row.patientName),
     patientAge: trimText(row.patientAge),
@@ -136,22 +132,6 @@ const validateRow = (row: SampleRecordRequestPayload) => {
       console.log(`error at row.patientGender`, row.patientGender);
       return false;
     }
-  }
-  if (!row.RPS4Y1.length) {
-    console.log(`error at row.RPS4Y1`, row.RPS4Y1);
-    return false;
-  }
-  if (!row.PKHD1L1.length) {
-    console.log(`error at row.PKHD1L1`, row.PKHD1L1);
-    return false;
-  }
-  if (!row.CRABP1.length) {
-    console.log(`error at row.CRABP1`, row.CRABP1);
-    return false;
-  }
-  if (!row.GAPDH.length) {
-    console.log(`error at row.GAPDH`, row.GAPDH);
-    return false;
   }
   if (row.otherInfo && row.otherInfo.length > 30) {
     console.log(`error at row.otherInfo`, row.otherInfo);
@@ -231,15 +211,11 @@ const buildCsvContent = (arr: any[]): string => {
     sampleType: item.sampleType ?? "",
     samplingDate: formatDate(item.samplingDate),
     receptionDate: formatDate(item.receptionDate),
-    RPS4Y1: formatNumber(item.RPS4Y1),
-    PKHD1L1: formatNumber(item.PKHD1L1),
-    CRABP1: formatNumber(item.CRABP1),
-    GAPDH: formatNumber(item.GAPDH),
     doctorName: item.doctorName ?? "",
     patientName: item.patientName ?? "",
     patientAge: item.patientAge ?? "",
     otherInfo: item.otherInfo ?? "",
-    result: parseFloat(item.result) <= getResultPositiveThreshold() ? "0" : "1",
+    evaluationStatus: (item as any).evaluationStatus ?? "pending",
     "": "",
   }));
   const csv = Papa.unparse(data, { columns });

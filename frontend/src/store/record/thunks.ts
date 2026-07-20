@@ -47,11 +47,11 @@ export const fetchSampleRecordAsync = createAsyncThunk(
 export const createSampleRecordAsync = createAsyncThunk(
   recordThunkTypes.create,
   async (
-    payload: SampleRecordRequestPayload,
+    formData: FormData,
     { rejectWithValue }
   ) => {
     try {
-      const ret = await api.createSampleRecords(payload);
+      const ret = await api.createSampleRecords(formData);
       if (!ret) {
         return rejectWithValue(RECORD_ERROR_CODES.CREATE_FAILED);
       }
@@ -76,7 +76,7 @@ export const batchCreateSampleRecordsAsync = createAsyncThunk(
         if (!payload.hospitalName) {
           payload.hospitalName = payload.instituteName;
         }
-        const ret = await api.createSampleRecords(payload);
+        const ret = await api.createSampleRecords(payload as any);
         if (ret) {
           queue.pop();
           dispatch(updateTestQueue(queue));

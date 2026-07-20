@@ -1,5 +1,6 @@
 import type { InstituteCredential, InstituteCredentialRepositoryPort } from "@thyromet/shared/application";
 import type {
+  MaskResult,
   QueryResult,
   RecordDraft,
   RecordUpdate,
@@ -36,8 +37,9 @@ export interface PersistenceRepository {
   createInstitute(instituteName: string): Promise<InstituteCredential>;
   verifyToken(token: string): Promise<QueryResult<InstituteCredential>>;
   listRecords(params: RecordListParams): Promise<QueryResult<SampleRecord>>;
-  createRecord(payload: RecordCreatePayload, result: string): Promise<SampleRecord>;
+  createRecord(payload: RecordCreatePayload, maskResult?: MaskResult | null): Promise<SampleRecord>;
   updateRecord(payload: RecordUpdatePayload): Promise<boolean>;
+  updateMaskResult(uuid: string, maskResult: MaskResult): Promise<boolean>;
   deleteRecords(uuids: string[]): Promise<boolean>;
   close?(): Promise<void>;
 }

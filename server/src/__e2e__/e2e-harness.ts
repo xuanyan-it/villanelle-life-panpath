@@ -55,7 +55,14 @@ type StoredRecord = {
   checkerName: string;
   reviewerName: string;
   otherInfo: string;
-  result: string;
+  // Pathology fields
+  imagePath: string;
+  imageFilename: string;
+  imageMimeType: string;
+  maskPath: string | null;
+  overlayPath: string | null;
+  maskMetadata: Record<string, unknown> | null;
+  evaluationStatus: string;
   instituteName: string;
   isDeleted: number;
 };
@@ -155,18 +162,30 @@ const testState = vi.hoisted(() => {
         const start = (page - 1) * pageSize;
         return { total: filtered.length, result: filtered.slice(start, start + pageSize) };
       },
-      async createRecord(payload, result) {
+      async createRecord(payload, maskResult) {
         const record: StoredRecord = {
-          ...payload,
+          ...payload as any,
           id: records.length + 1,
           uuid: randomUUID(),
           checkerName: "",
           reviewerName: "",
-          result,
+          maskPath: maskResult?.maskPath ?? null,
+          overlayPath: maskResult?.overlayPath ?? null,
+          maskMetadata: maskResult?.metadata ?? null,
+          evaluationStatus: maskResult ? "succeeded" : "pending",
           isDeleted: 0
         };
         records.push(record);
-        return record;
+        return record as any;
+      },
+      async updateMaskResult(uuid, maskResult) {
+        const target = records.find((r) => r.uuid === uuid);
+        if (!target) return false;
+        target.maskPath = maskResult.maskPath;
+        target.overlayPath = maskResult.overlayPath ?? null;
+        target.maskMetadata = maskResult.metadata ?? null;
+        target.evaluationStatus = "succeeded";
+        return true;
       },
       async updateRecord(payload) {
         const target = records.find((record) => record.uuid === payload.uuid);
@@ -182,14 +201,9 @@ const testState = vi.hoisted(() => {
           samplingDate: payload.samplingDate,
           receptionDate: payload.receptionDate,
           testDate: payload.testDate,
-          RPS4Y1: payload.RPS4Y1,
-          PKHD1L1: payload.PKHD1L1,
-          CRABP1: payload.CRABP1,
-          GAPDH: payload.GAPDH,
           testerName: payload.testerName,
           reviewerName: payload.reviewerName,
           otherInfo: payload.otherInfo,
-          result: payload.result,
           instituteName: payload.instituteName,
           isDeleted: payload.isDeleted
         });
